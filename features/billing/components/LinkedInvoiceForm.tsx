@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { linkedInvoiceSchema, type LinkedInvoiceFormData } from '../lib/linkedInvoiceSchema'
 import { calculateCustomInvoiceSubtotal } from '../lib/linkedInvoicePricing'
+import { getDefaultInvoiceDates } from '../lib/invoiceDates'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -112,10 +113,7 @@ export function LinkedInvoiceForm({
   }, [effectiveEntries])
 
   // Default dates
-  const today = new Date().toISOString().split('T')[0]
-  const defaultDueDays = settings?.default_due_days || 14
-  const defaultDueDate = new Date(Date.now() + defaultDueDays * 24 * 60 * 60 * 1000)
-    .toISOString().split('T')[0]
+  const { issueDate, dueDate } = getDefaultInvoiceDates(settings?.default_due_days || 14)
 
   const {
     register,
@@ -129,9 +127,8 @@ export function LinkedInvoiceForm({
       client_id: preselectedClientId || '',
       group_by: 'entry',
       custom_description: '',
-      issue_date: today,
-      due_date: defaultDueDate,
-      tax_rate: String(settings?.default_tax_rate || 0),
+      issue_date: issueDate,
+      due_date: dueDate,
       notes: ''
     }
   })
@@ -145,9 +142,6 @@ export function LinkedInvoiceForm({
 
   const groupBy = watch('group_by')
   const subtotal = groupBy === 'custom' ? calculateCustomInvoiceSubtotal(effectiveEntries) : totals.subtotal
-  const taxRate = parseFloat(watch('tax_rate') || '0')
-  const taxAmount = subtotal * (taxRate / 100)
-  const totalAmount = subtotal + taxAmount
 
   const handleClientChange = (clientId: string) => {
     setManualClientId(clientId)
@@ -175,7 +169,6 @@ export function LinkedInvoiceForm({
       custom_description: data.group_by === 'custom' ? data.custom_description : undefined,
       issue_date: data.issue_date,
       due_date: data.due_date,
-      tax_rate: parseFloat(data.tax_rate || '0'),
       notes: data.notes
     })
   }
@@ -372,20 +365,6 @@ export function LinkedInvoiceForm({
             </div>
           </div>
 
-          {/* Tax rate */}
-          <div>
-            <Label htmlFor="tax_rate">DPH (%)</Label>
-            <Input
-              id="tax_rate"
-              type="number"
-              step="0.01"
-              min="0"
-              max="100"
-              {...register('tax_rate')}
-              className="mt-1 w-32"
-            />
-          </div>
-
           {/* Notes */}
           <div>
             <Label htmlFor="notes">Poznámka na fakturu</Label>
@@ -407,19 +386,9 @@ export function LinkedInvoiceForm({
               <span>Celkem hodin:</span>
               <span className="font-medium">{formatTime(totals.totalMinutes)}</span>
             </div>
-            <div className="flex justify-between text-sm">
-              <span>Mezisoučet:</span>
-              <span className="font-medium">{formatCurrency(subtotal)}</span>
-            </div>
-            {taxRate > 0 && (
-              <div className="flex justify-between text-sm">
-                <span>DPH ({taxRate}%):</span>
-                <span className="font-medium">{formatCurrency(taxAmount)}</span>
-              </div>
-            )}
             <div className="flex justify-between text-lg font-bold pt-2 border-t">
               <span>Celkem:</span>
-              <span>{formatCurrency(totalAmount)}</span>
+              <span>{formatCurrency(subtotal)}</span>
             </div>
           </div>
         </>

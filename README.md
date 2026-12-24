@@ -56,7 +56,7 @@ Moderní aplikace pro sledování času a fakturaci, postavená na Next.js 16, R
 ### Nastavení
 - Výchozí hodinová sazba a měna
 - Fakturační údaje: název firmy, adresa, IČO, DIČ, bankovní účet
-- Výchozí splatnost a sazba DPH
+- Výchozí splatnost (dodavatel není plátce DPH, faktury jsou bez DPH)
 
 ### Autentizace
 - Přihlášení a registrace (email + heslo)

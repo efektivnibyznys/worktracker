@@ -1073,6 +1073,12 @@ determineTimelineGrouping(dateRange): 'day' | 'week' | 'month'
 
 **Solution:** Apply `supabase/migrations/20261224_add_activities.sql` first, then deploy. The previous application version keeps working on the migrated database until the first catalogue entry is saved (see `docs/BACKUPS.md`).
 
+#### 18a. An invoice is refused because of VAT or its issue year
+
+**Cause:** The supplier is not a VAT payer, and the invoice number follows the year of the issue date.
+
+**Solution:** `supabase/migrations/20261224_invoice_year_and_no_vat.sql` refuses any non-zero `tax_rate` and any issue year before 2020 or after next year. An invoice dated 31 December and created in January continues the December series. If the supplier becomes a VAT payer, change the two RPCs, the forms and `InvoicePdf.tsx` together. The migration and the application can be released in either order.
+
 #### 19. A Tailwind class has no effect in `features/`
 
 **Cause:** `content` in `tailwind.config.ts` covers `pages`, `components` and `app` only. A class used solely in `features/` is not generated.

@@ -158,19 +158,19 @@ BEGIN
   END IF;
 
   SELECT * INTO again FROM public.create_standalone_invoice(jsonb_build_object(
-    'issue_date', CURRENT_DATE, 'due_date', CURRENT_DATE + 14, 'tax_rate', 21,
+    'issue_date', CURRENT_DATE, 'due_date', CURRENT_DATE + 14, 'tax_rate', 0,
     'items', jsonb_build_array(jsonb_build_object('description', 'Service', 'quantity', 2, 'unit', 'ks', 'unit_price', 50.25))
   ));
   IF again.invoice_number <> to_char(CURRENT_DATE, 'YYYY') || '-0003' OR
-     again.subtotal <> 100.50 OR again.tax_amount <> 21.11 OR again.total_amount <> 121.61 THEN
+     again.subtotal <> 100.50 OR again.tax_amount <> 0 OR again.total_amount <> 100.50 THEN
     RAISE EXCEPTION 'standalone totals or monotonic number mismatch';
   END IF;
   SELECT * INTO again FROM public.create_standalone_invoice(jsonb_build_object(
-    'issue_date', CURRENT_DATE, 'due_date', CURRENT_DATE + 14, 'tax_rate', 21.005,
+    'issue_date', CURRENT_DATE, 'due_date', CURRENT_DATE + 14, 'tax_rate', 0,
     'items', jsonb_build_array(jsonb_build_object('description', 'Large service', 'quantity', 1, 'unit', 'ks', 'unit_price', 10000))
   ));
-  IF again.tax_rate <> 21.01 OR again.tax_amount <> 2101.00 THEN
-    RAISE EXCEPTION 'tax amount does not match persisted tax rate';
+  IF again.subtotal <> 10000 OR again.total_amount <> 10000 THEN
+    RAISE EXCEPTION 'large standalone total mismatch';
   END IF;
 
   PERFORM set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000002', false);

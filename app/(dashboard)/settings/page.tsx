@@ -31,7 +31,6 @@ const settingsSchema = z.object({
   company_dic: z.string().optional(),
   bank_account: z.string().optional(),
   default_due_days: z.string().optional(),
-  default_tax_rate: z.string().optional(),
 })
 
 type SettingsFormData = z.infer<typeof settingsSchema>
@@ -63,7 +62,6 @@ export default function SettingsPage() {
       company_dic: '',
       bank_account: '',
       default_due_days: '14',
-      default_tax_rate: '21',
     },
   })
 
@@ -79,7 +77,6 @@ export default function SettingsPage() {
         company_dic: settings.company_dic || '',
         bank_account: settings.bank_account || '',
         default_due_days: settings.default_due_days?.toString() || '14',
-        default_tax_rate: settings.default_tax_rate?.toString() || '21',
       })
       setLogoUrl(settings.logo_url || null)
     }
@@ -100,7 +97,6 @@ export default function SettingsPage() {
           company_dic: data.company_dic || null,
           bank_account: data.bank_account || null,
           default_due_days: data.default_due_days ? parseInt(data.default_due_days) : 14,
-          default_tax_rate: data.default_tax_rate ? parseFloat(data.default_tax_rate) : 21,
           logo_url: logoUrl,
         },
       })
@@ -287,22 +283,6 @@ export default function SettingsPage() {
                 />
                 <p className="text-sm text-gray-600 mt-1">
                   Počet dní od vystavení faktury
-                </p>
-              </div>
-
-              <div>
-                <Label htmlFor="default_tax_rate">Výchozí sazba DPH (%)</Label>
-                <Input
-                  id="default_tax_rate"
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  {...register('default_tax_rate')}
-                  placeholder="21"
-                  className="mt-1"
-                />
-                <p className="text-sm text-gray-600 mt-1">
-                  0 pro neplátce DPH
                 </p>
               </div>
             </div>

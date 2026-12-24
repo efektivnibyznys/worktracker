@@ -2,7 +2,7 @@
   "git": {
     "deploymentEnabled": {
       "github-actions-keepalive": false,
-      "feature/activity-catalog": false
+      "feature/invoice-non-vat": false
     }
   },
   "headers": [

@@ -131,6 +131,7 @@ jobs:
           docker exec -i "$container" psql -U supabase_admin -d worktracker_restore -v ON_ERROR_STOP=1 < tests/sql/legacy_invoices_before.sql
           docker exec -i "$container" psql -U supabase_admin -d worktracker_restore -v ON_ERROR_STOP=1 < supabase/migrations/20261224_add_activities.sql
           docker exec -i "$container" psql -U supabase_admin -d worktracker_restore -v ON_ERROR_STOP=1 < tests/sql/legacy_invoices_after.sql
+          docker exec -i "$container" psql -U supabase_admin -d worktracker_restore -v ON_ERROR_STOP=1 < supabase/migrations/20261224_invoice_year_and_no_vat.sql
           after="$(docker exec "$container" psql -U supabase_admin -d worktracker_restore -At -v ON_ERROR_STOP=1 -f /tmp/production_row_digest.sql)"
           test "$before" = "$after"
           echo 'Invoice, logo and activity migrations passed on restored production data; all existing business and Storage metadata rows match.'
