@@ -64,3 +64,10 @@ export function summarizeActivities(entries: ActivityEntry[]): Map<string, Activ
     revenuePerHour: total.minutes > 0 ? Math.round(total.amount / (total.minutes / 60)) : null,
   }]))
 }
+
+const normalizeSearch = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+
+export function searchActivities(activities: Activity[], query: string): Activity[] {
+  const search = normalizeSearch(query)
+  return getSelectableActivities(activities, null).filter(activity => normalizeSearch(activity.name).includes(search))
+}

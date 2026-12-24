@@ -3,7 +3,7 @@
 import { useState, useMemo, useCallback } from 'react'
 import { toast } from 'sonner'
 import { logger } from '@/lib/utils/logger'
-import { QuickAddForm, QuickAddSubmitData } from '@/features/time-tracking/components/QuickAddForm'
+import { EntryComposer } from '@/features/time-tracking/components/EntryComposer'
 import { useDashboardEntries } from '@/features/time-tracking/hooks/useEntries'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatCurrency } from '@/lib/utils/currency'
@@ -23,11 +23,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { useAuthStore } from '@/lib/stores/authStore'
 import { useEntries } from '@/features/time-tracking/hooks/useEntries'
 import { useClients } from '@/features/time-tracking/hooks/useClients'
 import { usePhases } from '@/features/time-tracking/hooks/usePhases'
-import { EntryFilters } from '@/features/time-tracking/types/entry.types'
+import { EntryFilters, EntryInsert } from '@/features/time-tracking/types/entry.types'
 import { usePageMetadata } from '@/lib/hooks/usePageMetadata'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { BillingStatusChart } from '@/features/time-tracking/components/charts/BillingStatusChart'
@@ -54,7 +53,6 @@ export default function DashboardPage() {
     description: 'Přehled odpracované doby a rychlé přidání záznamu'
   })
 
-  const { user } = useAuthStore()
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear())
   const { yearEntries, weekEntries, isCurrentYear, isLoading: entriesLoading, error: entriesError } = useDashboardEntries(selectedYear)
   const { invoices: dashboardInvoices, isLoading: invoicesLoading, error: invoicesError } = useDashboardInvoices()
@@ -79,7 +77,7 @@ export default function DashboardPage() {
     year: selectedYear
   }), [filters, selectedYear])
 
-  const { entries, createEntry, deleteEntry } = useEntries(entriesFilters)
+  const { entries, createEntries, deleteEntry } = useEntries(entriesFilters)
 
   const ranges = getDashboardPeriodRanges(selectedYear)
   const todayStats = calculateDashboardStats(yearEntries, yearInvoices, ...ranges.today)
@@ -128,21 +126,19 @@ export default function DashboardPage() {
     [yearEntries, selectedYear, settings]
   )
 
-  const handleQuickAdd = useCallback(async (data: QuickAddSubmitData) => {
+  const handleQuickAdd = useCallback(async (rows: EntryInsert[]) => {
     try {
-      await createEntry.mutateAsync({
-        ...data,
-        user_id: user!.id,
-      })
-      toast.success('Záznam byl úspěšně přidán')
+      await createEntries.mutateAsync(rows)
+      toast.success(rows.length === 1 ? 'Záznam byl uložen' : 'Záznamy byly uloženy')
     } catch (error) {
-      toast.error('Nepodařilo se přidat záznam')
-      logger.error('Failed to create time entry', error, {
+      toast.error('Uložení se nepodařilo. Zkuste to znovu.')
+      logger.error('Failed to create time entries', error, {
         component: 'Dashboard',
         action: 'handleQuickAdd',
       })
+      throw error
     }
-  }, [createEntry, user])
+  }, [createEntries])
 
   const handleFilterChange = useCallback((key: keyof EntryFilters, value: string) => {
     // Validace, že dateFrom/dateTo jsou v rámci selectedYear
@@ -220,14 +216,10 @@ export default function DashboardPage() {
             )}
           </div>
         </CardHeader>
-        {isQuickAddOpen && (
-          <CardContent className="p-0">
-            <QuickAddForm
-              onSubmit={handleQuickAdd}
-              isLoading={createEntry.isPending}
-            />
-          </CardContent>
-        )}
+        {/* Hidden instead of unmounted, so collapsing the card keeps unsaved lines. */}
+        <CardContent className={isQuickAddOpen ? 'p-0' : 'hidden'}>
+          <EntryComposer onSubmit={handleQuickAdd} />
+        </CardContent>
       </Card>
 
       <p className="text-sm text-gray-600">

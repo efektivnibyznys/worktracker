@@ -45,16 +45,3 @@ export function calculateStats(entries: Entry[]): Stats {
     count: entries.length,
   }
 }
-
-/**
- * Determine hourly rate with priority: entry > project > phase > client > default
- */
-export function determineHourlyRate(
-  entryRate: number | null,
-  projectRate: number | null,
-  phaseRate: number | null,
-  clientRate: number | null,
-  defaultRate: number
-): number {
-  return entryRate ?? projectRate ?? phaseRate ?? clientRate ?? defaultRate
-}

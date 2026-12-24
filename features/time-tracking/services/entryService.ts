@@ -2,7 +2,7 @@ import { SupabaseClient } from '@supabase/supabase-js'
 import { Database } from '@/types/database'
 import { getEntryAmount } from '@/lib/utils/calculations'
 import { BaseService } from '@/lib/supabase/services/baseService'
-import { Entry, EntryWithRelations, EntryFilters } from '../types/entry.types'
+import { Entry, EntryInsert, EntryWithRelations, EntryFilters } from '../types/entry.types'
 
 export class EntryService extends BaseService<'entries'> {
   protected readonly tableName = 'entries' as const
@@ -57,6 +57,19 @@ export class EntryService extends BaseService<'entries'> {
 
     if (error) throw error
     return (data || []) as EntryWithRelations[]
+  }
+
+  /**
+   * Create several entries in one request: either all of them are saved, or none
+   */
+  async createMany(rows: EntryInsert[]): Promise<Entry[]> {
+    const { data, error } = await this.supabase
+      .from(this.tableName)
+      .insert(rows)
+      .select()
+
+    if (error) throw error
+    return data || []
   }
 
   /**

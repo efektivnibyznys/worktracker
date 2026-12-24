@@ -36,9 +36,9 @@ export function useEntries(filters?: EntryFilters) {
     queryFn: () => entryService.getAllWithFilters(filters),
   })
 
-  // Create entry mutation
-  const createEntry = useMutation({
-    mutationFn: (data: EntryInsert) => entryService.create(data),
+  // Create entries mutation
+  const createEntries = useMutation({
+    mutationFn: (rows: EntryInsert[]) => entryService.createMany(rows),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [ENTRIES_KEY] })
     },
@@ -66,7 +66,7 @@ export function useEntries(filters?: EntryFilters) {
     isLoading,
     error,
     refetch,
-    createEntry,
+    createEntries,
     updateEntry,
     deleteEntry,
   }

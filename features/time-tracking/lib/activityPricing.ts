@@ -169,3 +169,31 @@ export function entryToLine(entry: Entry): EntryLine {
     quantity,
   }
 }
+
+/** Reason why the form cannot be saved yet, or null when it can. */
+export function getSaveBlocker(state: { clientId: string; lines: EntryLine[]; ratesReady: boolean }): string | null {
+  if (!state.clientId) return 'Vyberte klienta'
+  if (!state.ratesReady) return 'Načítám sazby…'
+  if (state.lines.length === 0) return 'Přidejte činnost'
+  return state.lines.map(validateLine).find(error => error !== null) ?? null
+}
+
+export function saveLabel(count: number): string {
+  if (count === 1) return 'Uložit 1 záznam'
+  return `Uložit ${count} ${count >= 2 && count <= 4 ? 'záznamy' : 'záznamů'}`
+}
+
+/** Saves all lines at once and returns those that should stay in the form. */
+export async function saveLines(
+  lines: EntryLine[],
+  context: EntryContext,
+  onSubmit: (rows: EntryInsert[]) => Promise<void>
+): Promise<EntryLine[]> {
+  try {
+    await onSubmit(lines.map(line => toEntryInsert(line, context)))
+    return []
+  } catch {
+    // The caller has already told the user; keep the lines for another attempt.
+    return lines
+  }
+}
