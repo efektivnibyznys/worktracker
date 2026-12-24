@@ -80,10 +80,10 @@ BEGIN
       '20000000-0000-0000-0000-000000000011'
     ),
     'group_by', 'custom', 'custom_description', E'  Vývoj webu\nMobilní verze  ',
-    'issue_date', '2026-10-02', 'due_date', '2026-10-16', 'tax_rate', 21
+    'issue_date', '2026-10-02', 'due_date', '2026-10-16', 'tax_rate', 0
   ));
-  IF created.subtotal <> 2267.50 OR created.tax_amount <> 476.18
-     OR created.total_amount <> 2743.68
+  IF created.subtotal <> 2267.50 OR created.tax_amount <> 0
+     OR created.total_amount <> 2267.50
      OR (SELECT COUNT(*) FROM public.invoice_items WHERE invoice_id = created.id) <> 1
      OR NOT EXISTS (
        SELECT 1 FROM public.invoice_items WHERE invoice_id = created.id

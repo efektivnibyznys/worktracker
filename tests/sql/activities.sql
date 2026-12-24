@@ -67,7 +67,7 @@ BEGIN
     ('custom', every_entry, 0, 'Souhrn=2065.00 | 2065.00 0.00 2065.00'),
     ('activity', every_entry, 0, 'Práce A=500.00; Práce B=700.00; Ostatní práce=850.00; Ostatní práce=15.00 | 2065.00 0.00 2065.00'),
     ('phase', ARRAY['61', '62'], 0, 'Realizace=850.00; Realizace=15.00 | 865.00 0.00 865.00'),
-    ('entry', ARRAY['63', '64'], 21, 'N1=500.00; N2=700.00 | 1200.00 252.00 1452.00')
+    ('entry', ARRAY['63', '64'], 0, 'N1=500.00; N2=700.00 | 1200.00 0.00 1200.00')
   ) AS cases(group_name, suffixes, tax, lines) LOOP
     actual := pg_temp.invoice_lines(expected.group_name, expected.suffixes, expected.tax);
     IF actual IS DISTINCT FROM expected.lines THEN

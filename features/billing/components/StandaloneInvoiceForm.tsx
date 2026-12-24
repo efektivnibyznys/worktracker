@@ -19,6 +19,7 @@ import { useClients } from '@/features/time-tracking/hooks/useClients'
 import { useSettings } from '@/features/time-tracking/hooks/useSettings'
 import { useAuthStore } from '@/lib/stores/authStore'
 import { formatCurrency } from '@/lib/utils/currency'
+import { getDefaultInvoiceDates } from '../lib/invoiceDates'
 import type { CreateStandaloneInvoiceInput } from '../types/invoice.types'
 
 const itemSchema = z.object({
@@ -34,7 +35,6 @@ const standaloneInvoiceSchema = z.object({
   client_id: z.string().optional(),
   issue_date: z.string().min(1, 'Datum vystavení je povinné'),
   due_date: z.string().min(1, 'Datum splatnosti je povinné'),
-  tax_rate: z.string().optional(),
   notes: z.string().optional(),
   items: z.array(itemSchema).min(1, 'Přidejte alespoň jednu položku')
 })
@@ -60,10 +60,7 @@ export function StandaloneInvoiceForm({
   const { settings } = useSettings(user?.id)
 
   // Default dates
-  const today = new Date().toISOString().split('T')[0]
-  const defaultDueDays = settings?.default_due_days || 14
-  const defaultDueDate = new Date(Date.now() + defaultDueDays * 24 * 60 * 60 * 1000)
-    .toISOString().split('T')[0]
+  const { issueDate, dueDate } = getDefaultInvoiceDates(settings?.default_due_days || 14)
 
   const {
     register,
@@ -76,9 +73,8 @@ export function StandaloneInvoiceForm({
     resolver: zodResolver(standaloneInvoiceSchema),
     defaultValues: {
       client_id: '',
-      issue_date: today,
-      due_date: defaultDueDate,
-      tax_rate: String(settings?.default_tax_rate || 0),
+      issue_date: issueDate,
+      due_date: dueDate,
       notes: '',
       items: [{ description: '', quantity: '1', unit: 'ks', unit_price: '' }]
     }
@@ -90,26 +86,15 @@ export function StandaloneInvoiceForm({
   })
 
   const items = watch('items')
-  const taxRate = parseFloat(watch('tax_rate') || '0')
 
-  // Calculate totals
-  const totals = useMemo(() => {
-    const subtotal = items.reduce((sum, item) => {
-      const quantity = parseFloat(item.quantity) || 0
-      const unitPrice = parseFloat(item.unit_price) || 0
-      return sum + (quantity * unitPrice)
-    }, 0)
-    const taxAmount = subtotal * (taxRate / 100)
-    const total = subtotal + taxAmount
-    return { subtotal, taxAmount, total }
-  }, [items, taxRate])
+  const total = useMemo(() => items.reduce((sum, item) =>
+    sum + (parseFloat(item.quantity) || 0) * (parseFloat(item.unit_price) || 0), 0), [items])
 
   const handleFormSubmit = async (data: StandaloneInvoiceFormData) => {
     await onSubmit({
       client_id: data.client_id || undefined,
       issue_date: data.issue_date,
       due_date: data.due_date,
-      tax_rate: parseFloat(data.tax_rate || '0'),
       notes: data.notes,
       items: data.items.map(item => ({
         description: item.description,
@@ -273,20 +258,6 @@ export function StandaloneInvoiceForm({
         )}
       </div>
 
-      {/* Tax rate */}
-      <div>
-        <Label htmlFor="tax_rate">DPH (%)</Label>
-        <Input
-          id="tax_rate"
-          type="number"
-          step="0.01"
-          min="0"
-          max="100"
-          {...register('tax_rate')}
-          className="mt-1 w-32"
-        />
-      </div>
-
       {/* Notes */}
       <div>
         <Label htmlFor="notes">Poznámka na fakturu</Label>
@@ -304,19 +275,9 @@ export function StandaloneInvoiceForm({
           <span>Položek:</span>
           <span className="font-medium">{fields.length}</span>
         </div>
-        <div className="flex justify-between text-sm">
-          <span>Mezisoučet:</span>
-          <span className="font-medium">{formatCurrency(totals.subtotal)}</span>
-        </div>
-        {taxRate > 0 && (
-          <div className="flex justify-between text-sm">
-            <span>DPH ({taxRate}%):</span>
-            <span className="font-medium">{formatCurrency(totals.taxAmount)}</span>
-          </div>
-        )}
         <div className="flex justify-between text-lg font-bold pt-2 border-t">
           <span>Celkem:</span>
-          <span>{formatCurrency(totals.total)}</span>
+          <span>{formatCurrency(total)}</span>
         </div>
       </div>
 

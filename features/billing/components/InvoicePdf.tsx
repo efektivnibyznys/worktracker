@@ -133,7 +133,7 @@ export function InvoicePdf({ invoice, settings, qrCodeUrl, logoUrl }: InvoicePdf
                 {/* Header */}
                 <View style={styles.header}>
                     <View>
-                        <Text style={styles.title}>FAKTURA - DAŇOVÝ DOKLAD</Text>
+                        <Text style={styles.title}>FAKTURA</Text>
                         <Text>Číslo: {invoice.invoice_number}</Text>
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
@@ -150,6 +150,9 @@ export function InvoicePdf({ invoice, settings, qrCodeUrl, logoUrl }: InvoicePdf
                         <View style={{ marginTop: 5 }}>
                             <Text>IČO: {supplier.companyIco}</Text>
                             {settings?.company_dic && <Text>DIČ: {settings?.company_dic}</Text>}
+                            {/* Section 435 of the Civil Code asks for the register entry on business documents. */}
+                            <Text>Fyzická osoba zapsaná v živnostenském rejstříku</Text>
+                            <Text>Nejsem plátce DPH</Text>
                         </View>
                         <View style={{ marginTop: 10 }}>
                             <Text style={styles.label}>BANKOVNÍ SPOJENÍ:</Text>
@@ -178,10 +181,6 @@ export function InvoicePdf({ invoice, settings, qrCodeUrl, logoUrl }: InvoicePdf
                     <View style={styles.column}>
                         <Text style={styles.label}>DATUM SPLATNOSTI</Text>
                         <Text style={styles.value}>{formatDate(invoice.due_date)}</Text>
-                    </View>
-                    <View style={styles.column}>
-                        <Text style={styles.label}>DATUM ZDAN. PLNĚNÍ</Text>
-                        <Text style={styles.value}>{formatDate(invoice.issue_date)}</Text>
                     </View>
                     <View style={styles.column}>
                         <Text style={styles.label}>FORMA ÚHRADY</Text>
@@ -216,12 +215,6 @@ export function InvoicePdf({ invoice, settings, qrCodeUrl, logoUrl }: InvoicePdf
                         <Text style={styles.totalLabel}>Mezisoučet:</Text>
                         <Text style={styles.totalValue}>{formatCurrency(invoice.subtotal)}</Text>
                     </View>
-                    {invoice.tax_rate > 0 && (
-                        <View style={styles.totalRow}>
-                            <Text style={styles.totalLabel}>DPH {invoice.tax_rate}%:</Text>
-                            <Text style={styles.totalValue}>{formatCurrency(invoice.tax_amount)}</Text>
-                        </View>
-                    )}
                     <View style={[styles.totalRow, styles.totalFinal]}>
                         <Text style={styles.totalLabel}>CELKEM K ÚHRADĚ:</Text>
                         <Text style={styles.totalValue}>{formatCurrency(invoice.total_amount)}</Text>

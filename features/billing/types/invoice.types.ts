@@ -76,7 +76,6 @@ export interface CreateLinkedInvoiceInput {
   custom_description?: string
   issue_date: string
   due_date: string
-  tax_rate?: number
   notes?: string
   variable_symbol?: string
   bank_account?: string
@@ -87,7 +86,6 @@ export interface CreateStandaloneInvoiceInput {
   client_id?: string
   issue_date: string
   due_date: string
-  tax_rate?: number
   notes?: string
   variable_symbol?: string
   bank_account?: string

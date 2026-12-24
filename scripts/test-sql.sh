@@ -82,5 +82,11 @@ if [ "$(docker exec "$container" psql -h 127.0.0.1 -U postgres -d current -At -c
   exit 1
 fi
 echo 'ok existing rows unchanged'
-run_tests current activities invoice_security invoice_descriptions storage_security
+migration current 20261224_invoice_year_and_no_vat
+migration current 20261224_invoice_year_and_no_vat
+if [ "$before" != "$(digest current)" ]; then
+  echo 'FAILED: the invoice migration changed existing rows'
+  exit 1
+fi
+run_tests current activities invoice_security invoice_descriptions invoice_non_vat storage_security
 echo 'All database tests passed.'

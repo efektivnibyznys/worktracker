@@ -6,7 +6,6 @@ export const linkedInvoiceSchema = z.object({
   custom_description: z.string().trim().optional(),
   issue_date: z.string().min(1, 'Datum vystavení je povinné'),
   due_date: z.string().min(1, 'Datum splatnosti je povinné'),
-  tax_rate: z.string().optional(),
   notes: z.string().optional()
 }).refine(data => data.group_by !== 'custom' || (
   !!data.custom_description && [...data.custom_description].length <= 1000
