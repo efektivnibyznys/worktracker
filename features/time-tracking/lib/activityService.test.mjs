@@ -8,7 +8,7 @@ const clientWith = fetch => createClient('https://test.supabase.co', 'test-publi
 })
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
-test('activity use is read page by page and leaves out entries without an activity', async () => {
+test('all entries are read page by page with their descriptions', async () => {
   const rows = Array.from({ length: 1003 }, (_, index) => ({ activity_id: 'a', client_id: 'c', date: '2026-12-01', duration_minutes: index }))
   const urls = []
   const service = new ActivityService(clientWith(async url => {
@@ -19,7 +19,7 @@ test('activity use is read page by page and leaves out entries without an activi
   }))
   assert.deepEqual(await service.getActivityEntries(), rows)
   assert.deepEqual(urls.map(params => params.get('offset')), ['0', '1000'])
-  assert.ok(urls.every(params => params.get('activity_id') === 'not.is.null' && params.get('order')?.includes('id')))
+  assert.ok(urls.every(params => !params.has('activity_id') && params.get('select')?.includes('description') && params.get('order')?.includes('id')))
 })
 
 test('a failed read is reported instead of returning partial statistics', async () => {

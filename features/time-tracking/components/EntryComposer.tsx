@@ -10,6 +10,7 @@ import { useEntryContext, type RelationChoice } from '../hooks/useEntryContext'
 import {
   createActivityLine,
   createCustomLine,
+  createHistoryLine,
   getLineAmount,
   getSaveBlocker,
   hasAgreedRate,
@@ -105,7 +106,8 @@ export function EntryComposer({ onSubmit }: EntryComposerProps) {
             clientId={clientId}
             isUnavailable={Boolean(activitiesError)}
             onPick={activity => addLine(createActivityLine(activity, createKey()))}
-            onCustom={() => addLine(createCustomLine(createKey()))}
+            onPickHistory={entry => addLine(createHistoryLine(entry, activities, createKey()))}
+            onCustom={description => addLine({ ...createCustomLine(createKey()), description })}
           />
         </>
       )}

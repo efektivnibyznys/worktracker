@@ -11,7 +11,7 @@ export class ActivityService extends BaseService<'activities'> {
   }
 
   /**
-   * Get every entry that uses an activity, page by page past the Supabase row limit
+   * Get the history of all entries, page by page past the Supabase row limit
    */
   async getActivityEntries(): Promise<ActivityEntry[]> {
     const entries: ActivityEntry[] = []
@@ -19,8 +19,7 @@ export class ActivityService extends BaseService<'activities'> {
     for (let offset = 0; ; offset += pageSize) {
       const { data, error } = await this.supabase
         .from('entries')
-        .select('activity_id, client_id, date, duration_minutes, hourly_rate, fixed_price, quantity')
-        .not('activity_id', 'is', null)
+        .select('activity_id, client_id, date, description, duration_minutes, hourly_rate, fixed_price, quantity')
         .order('id', { ascending: true })
         .range(offset, offset + pageSize - 1)
 
