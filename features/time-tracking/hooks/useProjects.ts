@@ -15,7 +15,7 @@ export function useProjects(clientId?: string) {
   const queryClient = useQueryClient()
 
   // Get projects for a specific client with stats
-  const { data: projects, isLoading, error } = useQuery({
+  const { data: projects, isLoading, isSuccess, error } = useQuery({
     queryKey: [PROJECTS_KEY, clientId],
     queryFn: () =>
       clientId
@@ -52,6 +52,7 @@ export function useProjects(clientId?: string) {
   return {
     projects: projects || [],
     isLoading,
+    isSuccess,
     error,
     createProject,
     updateProject,

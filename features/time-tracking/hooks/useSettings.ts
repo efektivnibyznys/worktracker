@@ -15,7 +15,7 @@ export function useSettings(userId?: string) {
   const queryClient = useQueryClient()
 
   // Get user settings
-  const { data: settings, isLoading, error } = useQuery({
+  const { data: settings, isLoading, isSuccess, error } = useQuery({
     queryKey: [SETTINGS_KEY, userId],
     queryFn: () => (userId ? settingsService.get(userId) : Promise.resolve(null)),
     enabled: !!userId,
@@ -33,6 +33,7 @@ export function useSettings(userId?: string) {
   return {
     settings,
     isLoading,
+    isSuccess,
     error,
     updateSettings,
   }

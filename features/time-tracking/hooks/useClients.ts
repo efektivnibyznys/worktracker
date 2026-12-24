@@ -15,7 +15,7 @@ export function useClients() {
   const queryClient = useQueryClient()
 
   // Get all clients with stats
-  const { data: clients, isLoading, error } = useQuery({
+  const { data: clients, isLoading, isSuccess, error } = useQuery({
     queryKey: [CLIENTS_KEY],
     queryFn: () => clientService.getAllWithStats(),
   })
@@ -48,6 +48,7 @@ export function useClients() {
   return {
     clients: clients || [],
     isLoading,
+    isSuccess,
     error,
     createClient,
     updateClient,

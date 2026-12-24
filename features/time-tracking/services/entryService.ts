@@ -21,7 +21,8 @@ export class EntryService extends BaseService<'entries'> {
         *,
         client:clients(id, name),
         phase:phases(id, name),
-        project:projects(id, name)
+        project:projects(id, name),
+        activity:activities(id, name)
       `)
 
     // Apply filters

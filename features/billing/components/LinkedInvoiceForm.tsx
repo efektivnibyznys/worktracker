@@ -314,6 +314,7 @@ export function LinkedInvoiceForm({
                 <SelectItem value="phase">Seskupit podle fáze</SelectItem>
                 <SelectItem value="project">Seskupit podle projektu</SelectItem>
                 <SelectItem value="day">Seskupit podle dne</SelectItem>
+                <SelectItem value="activity">Seskupit podle činnosti</SelectItem>
                 <SelectItem value="custom">Vlastní text (jedna položka)</SelectItem>
               </SelectContent>
             </Select>

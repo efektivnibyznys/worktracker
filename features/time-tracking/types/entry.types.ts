@@ -17,6 +17,10 @@ export interface EntryWithRelations extends Entry {
     id: string
     name: string
   } | null
+  activity?: {
+    id: string
+    name: string
+  } | null
 }
 
 export type BillingStatus = 'unbilled' | 'billed' | 'paid'

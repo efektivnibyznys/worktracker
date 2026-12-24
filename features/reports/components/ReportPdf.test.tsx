@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { Font, renderToBuffer } from '@react-pdf/renderer'
-import { ReportPdf } from './ReportPdf'
-import { REPORT_COLUMNS } from '../lib/reportExport'
+import { ReportPdf, renderCell } from './ReportPdf'
+import { DEFAULT_REPORT_COLUMN_IDS, REPORT_COLUMNS } from '../lib/reportExport'
 import type { EntryWithRelations } from '@/features/time-tracking/types/entry.types'
 
 Font.register({
@@ -70,4 +70,22 @@ test('každá fyzická PDF stránka odpovídá explicitní stránce se záhlaví
 
   const physicalPageCount = buffer.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length ?? 0
   assert.equal(physicalPageCount, 4)
+})
+
+test('report shows the activity, a fixed price and missing time in words', () => {
+  const entry: EntryWithRelations = {
+    ...createEntry(1), start_time: null, end_time: null, duration_minutes: 0, hourly_rate: 0,
+    activity_id: 'activity-1', fixed_price: 700, quantity: 2, activity: { id: 'activity-1', name: 'X' },
+  }
+  assert.equal(renderCell(entry, 'activity'), 'X')
+  assert.equal(renderCell(createEntry(1), 'activity'), '—')
+  assert.equal(renderCell(entry, 'hourlyRate'), 'pevná cena')
+  assert.equal(renderCell(entry, 'timeRange'), '—')
+  assert.equal(renderCell(entry, 'duration'), '—')
+  assert.equal(renderCell(entry, 'amount').replace(/\u00a0/g, ' '), '700 Kč')
+})
+
+test('the activity column is optional', () => {
+  assert.ok(REPORT_COLUMNS.some(column => column.id === 'activity'))
+  assert.deepEqual(DEFAULT_REPORT_COLUMN_IDS, ['date', 'project', 'phase', 'description', 'duration', 'amount'])
 })

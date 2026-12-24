@@ -132,7 +132,7 @@ interface ReportPdfProps {
   fontFamily?: string
 }
 
-function renderCell(entry: EntryWithRelations, columnId: ReportColumnId) {
+export function renderCell(entry: EntryWithRelations, columnId: ReportColumnId) {
   switch (columnId) {
     case 'date':
       return formatDate(entry.date)
@@ -142,6 +142,8 @@ function renderCell(entry: EntryWithRelations, columnId: ReportColumnId) {
       return entry.project?.name || '—'
     case 'phase':
       return entry.phase?.name || '—'
+    case 'activity':
+      return entry.activity?.name || '—'
     case 'timeRange':
       return formatTimeRange(shortTime(entry.start_time), shortTime(entry.end_time), '–')
     case 'description':

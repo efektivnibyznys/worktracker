@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 export const linkedInvoiceSchema = z.object({
   client_id: z.string().optional(), // Validated manually when not preselected
-  group_by: z.enum(['entry', 'phase', 'project', 'day', 'custom']),
+  group_by: z.enum(['entry', 'phase', 'project', 'day', 'activity', 'custom']),
   custom_description: z.string().trim().optional(),
   issue_date: z.string().min(1, 'Datum vystavení je povinné'),
   due_date: z.string().min(1, 'Datum splatnosti je povinné'),

@@ -23,9 +23,9 @@ import { formatCurrency } from '@/lib/utils/currency'
 import { formatEntryRate, getEntryAmount } from '@/lib/utils/calculations'
 import { formatDate } from '@/lib/utils/date'
 import { formatEntryDuration, formatTime, formatTimeRange } from '@/lib/utils/time'
-import { EntryFilters, EntryWithRelations, BillingStatus } from '@/features/time-tracking/types/entry.types'
+import { EntryFilters, EntryInsert, EntryWithRelations, BillingStatus } from '@/features/time-tracking/types/entry.types'
 import { usePageMetadata } from '@/lib/hooks/usePageMetadata'
-import { EditEntryDialog, EditEntrySubmitData } from '@/features/time-tracking/components/EditEntryDialog'
+import { EditEntryDialog } from '@/features/time-tracking/components/EditEntryDialog'
 import { BillingStatusBadge, CreateInvoiceDialog } from '@/features/billing/components'
 import { useEntrySelection } from '@/features/billing/hooks/useEntrySelection'
 import { YearSelector } from '@/features/time-tracking/components/YearSelector'
@@ -111,23 +111,13 @@ export default function EntriesPage() {
     setIsEditDialogOpen(true)
   }, [])
 
-  const handleEditSubmit = useCallback(async (data: EditEntrySubmitData) => {
+  const handleEditSubmit = useCallback(async (data: EntryInsert) => {
     if (!editingEntry) return
 
     try {
       await updateEntry.mutateAsync({
         id: editingEntry.id,
-        data: {
-          client_id: data.client_id,
-          phase_id: data.phase_id,
-          project_id: data.project_id,
-          date: data.date,
-          start_time: data.start_time,
-          end_time: data.end_time,
-          duration_minutes: data.duration_minutes,
-          description: data.description,
-          hourly_rate: data.hourly_rate,
-        }
+        data,
       })
       toast.success('Záznam byl úspěšně upraven')
       setIsEditDialogOpen(false)
@@ -447,6 +437,9 @@ export default function EntriesPage() {
                           )}
                           {entry.project && (
                             <Badge variant="outline">{entry.project.name}</Badge>
+                          )}
+                          {entry.activity && (
+                            <Badge variant="outline">{entry.activity.name}</Badge>
                           )}
                           <BillingStatusBadge status={entry.billing_status} />
                         </div>
