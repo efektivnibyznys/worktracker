@@ -11,6 +11,10 @@ INSERT INTO public.phases(id, user_id, client_id, name) VALUES
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-000000000061';
 
+-- A yearly fixed price can plan more than one day of work.
+INSERT INTO public.activities(user_id, name, pricing_type, price, default_minutes)
+VALUES ('00000000-0000-0000-0000-000000000061', 'Roční plán', 'fixed', 1, 10000);
+DELETE FROM public.activities WHERE name = 'Roční plán';
 INSERT INTO public.activities(id, user_id, name, invoice_description, pricing_type, price, default_minutes) VALUES
   ('70000000-0000-0000-0000-000000000061', '00000000-0000-0000-0000-000000000061', 'A', 'Práce A', 'hourly', 1000, 30),
   ('70000000-0000-0000-0000-000000000062', '00000000-0000-0000-0000-000000000061', 'Práce B', ' ', 'fixed', 350, NULL);
@@ -104,7 +108,7 @@ SELECT pg_temp.expect_error(
   'violates check constraint')
 FROM unnest(ARRAY[
   ''' '', ''fixed'', 1, NULL', '''X'', ''daily'', 1, NULL', '''X'', ''fixed'', -1, NULL',
-  '''X'', ''fixed'', ''NaN'', NULL', '''X'', ''hourly'', 1, 0', '''X'', ''hourly'', 1, 1441'
+  '''X'', ''fixed'', ''NaN'', NULL', '''X'', ''hourly'', 1, 0', '''X'', ''hourly'', 1, 1441', '''X'', ''fixed'', 1, 10001'
 ]) AS row_values;
 SELECT pg_temp.expect_error(
   'DELETE FROM public.activities WHERE id = ''70000000-0000-0000-0000-000000000061''', 'violates foreign key constraint');

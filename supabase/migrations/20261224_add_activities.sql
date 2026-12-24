@@ -15,10 +15,14 @@ CREATE TABLE IF NOT EXISTS public.activities (
   pricing_type text NOT NULL CHECK (pricing_type IN ('hourly', 'fixed')),
   -- The upper bound also rejects NaN.
   price numeric(10,2) NOT NULL CHECK (price >= 0 AND price <= 99999999.99),
-  default_minutes integer CHECK (default_minutes BETWEEN 1 AND 1440),
+  -- Copied into hourly entries (one day at most); only a plan for a fixed price.
+  default_minutes integer,
   archived_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (id, user_id)
+  UNIQUE (id, user_id),
+  CONSTRAINT activities_default_minutes_check CHECK (
+    default_minutes BETWEEN 1 AND CASE pricing_type WHEN 'hourly' THEN 1440 ELSE 10000 END
+  )
 );
 CREATE INDEX IF NOT EXISTS idx_activities_user_id ON public.activities(user_id);
 

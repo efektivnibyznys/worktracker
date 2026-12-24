@@ -15,7 +15,11 @@ import {
 } from '@/components/ui/select'
 import type { Activity } from '../types/activity.types'
 
-const activitySchema = z.object({
+// Hourly length is copied into an entry, which covers one day at most. For a fixed price it is
+// only a plan, and a yearly service can plan more.
+const MAX_MINUTES = { hourly: 1440, fixed: 10000 }
+
+export const activitySchema = z.object({
   name: z.string().trim().min(1, 'Název je povinný'),
   invoice_description: z.string().trim(),
   category: z.string().trim(),
@@ -24,10 +28,17 @@ const activitySchema = z.object({
     value => value !== '' && Number(value) >= 0 && Number(value) <= 99999999.99,
     'Zadejte cenu 0 Kč nebo vyšší'
   ),
-  default_minutes: z.string().refine(
-    value => value === '' || (Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= 1440),
-    'Zadejte celé minuty od 1 do 1440'
-  ),
+  default_minutes: z.string(),
+}).superRefine(({ pricing_type, default_minutes }, context) => {
+  const minutes = Number(default_minutes)
+  const max = MAX_MINUTES[pricing_type]
+  if (default_minutes !== '' && (!Number.isInteger(minutes) || minutes < 1 || minutes > max)) {
+    context.addIssue({
+      code: 'custom',
+      path: ['default_minutes'],
+      message: `Zadejte celé minuty od 1 do ${max}`,
+    })
+  }
 })
 
 type ActivityFormValues = z.infer<typeof activitySchema>
@@ -130,7 +141,7 @@ export function ActivityForm({ activity, categories, onSubmit, onCancel, isLoadi
           type="number"
           step="1"
           min="1"
-          max="1440"
+          max={MAX_MINUTES[pricingType]}
           {...register('default_minutes')}
           className="mt-1"
         />
