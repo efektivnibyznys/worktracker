@@ -141,6 +141,52 @@ export interface Database {
           }
         ]
       }
+      activities: {
+        Row: {
+          id: string
+          user_id: string
+          name: string
+          invoice_description: string | null
+          category: string | null
+          pricing_type: 'hourly' | 'fixed'
+          price: number
+          default_minutes: number | null
+          archived_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          name: string
+          invoice_description?: string | null
+          category?: string | null
+          pricing_type: 'hourly' | 'fixed'
+          price: number
+          default_minutes?: number | null
+          archived_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          name?: string
+          invoice_description?: string | null
+          category?: string | null
+          pricing_type?: 'hourly' | 'fixed'
+          price?: number
+          default_minutes?: number | null
+          archived_at?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activities_user_id_fkey"
+            columns: ["user_id"]
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
       entries: {
         Row: {
           id: string
@@ -149,14 +195,17 @@ export interface Database {
           phase_id: string | null
           project_id: string | null
           date: string
-          start_time: string
-          end_time: string
+          start_time: string | null
+          end_time: string | null
           duration_minutes: number
           description: string
           hourly_rate: number
           created_at: string
           billing_status: 'unbilled' | 'billed' | 'paid'
           invoice_id: string | null
+          activity_id: string | null
+          fixed_price: number | null
+          quantity: number | null
         }
         Insert: {
           id?: string
@@ -165,14 +214,17 @@ export interface Database {
           phase_id?: string | null
           project_id?: string | null
           date: string
-          start_time: string
-          end_time: string
+          start_time?: string | null
+          end_time?: string | null
           duration_minutes: number
           description: string
           hourly_rate: number
           created_at?: string
           billing_status?: 'unbilled' | 'billed' | 'paid'
           invoice_id?: string | null
+          activity_id?: string | null
+          fixed_price?: number | null
+          quantity?: number | null
         }
         Update: {
           id?: string
@@ -181,14 +233,17 @@ export interface Database {
           phase_id?: string | null
           project_id?: string | null
           date?: string
-          start_time?: string
-          end_time?: string
+          start_time?: string | null
+          end_time?: string | null
           duration_minutes?: number
           description?: string
           hourly_rate?: number
           created_at?: string
           billing_status?: 'unbilled' | 'billed' | 'paid'
           invoice_id?: string | null
+          activity_id?: string | null
+          fixed_price?: number | null
+          quantity?: number | null
         }
         Relationships: [
           {
@@ -220,6 +275,12 @@ export interface Database {
             columns: ["invoice_id"]
             referencedRelation: "invoices"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "entries_activity_owner_fkey"
+            columns: ["activity_id", "user_id"]
+            referencedRelation: "activities"
+            referencedColumns: ["id", "user_id"]
           }
         ]
       }

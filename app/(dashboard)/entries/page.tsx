@@ -20,8 +20,9 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { formatCurrency } from '@/lib/utils/currency'
+import { formatEntryRate, getEntryAmount } from '@/lib/utils/calculations'
 import { formatDate } from '@/lib/utils/date'
-import { formatTime } from '@/lib/utils/time'
+import { formatEntryDuration, formatTime, formatTimeRange } from '@/lib/utils/time'
 import { EntryFilters, EntryWithRelations, BillingStatus } from '@/features/time-tracking/types/entry.types'
 import { usePageMetadata } from '@/lib/hooks/usePageMetadata'
 import { EditEntryDialog, EditEntrySubmitData } from '@/features/time-tracking/components/EditEntryDialog'
@@ -201,20 +202,14 @@ export default function EntriesPage() {
     [entries]
   )
   const totalAmount = useMemo(
-    () => entries.reduce((sum, e) => {
-      const hours = e.duration_minutes / 60
-      return sum + (hours * e.hourly_rate)
-    }, 0),
+    () => entries.reduce((sum, e) => sum + getEntryAmount(e), 0),
     [entries]
   )
 
   // Calculate selected totals
   const selectedTotals = useMemo(() => {
     const minutes = selectedEntries.reduce((sum, e) => sum + e.duration_minutes, 0)
-    const amount = selectedEntries.reduce((sum, e) => {
-      const hours = e.duration_minutes / 60
-      return sum + (hours * e.hourly_rate)
-    }, 0)
+    const amount = selectedEntries.reduce((sum, e) => sum + getEntryAmount(e), 0)
     return { minutes, amount }
   }, [selectedEntries])
 
@@ -458,16 +453,16 @@ export default function EntriesPage() {
                         <p className="text-gray-700 mb-3">{entry.description}</p>
                         <div className="flex flex-wrap gap-4 text-sm text-gray-600">
                           <span>{formatDate(entry.date)}</span>
-                          <span>{entry.start_time} - {entry.end_time}</span>
-                          <span>{formatTime(entry.duration_minutes)}</span>
-                          <span>{formatCurrency(entry.hourly_rate)}/h</span>
+                          <span>{formatTimeRange(entry.start_time, entry.end_time)}</span>
+                          <span>{formatEntryDuration(entry.duration_minutes)}</span>
+                          <span>{formatEntryRate(entry)}</span>
                         </div>
                       </div>
                     </div>
 
                     <div className="flex flex-col items-end gap-2">
                       <div className="text-3xl font-bold">
-                        {formatCurrency((entry.duration_minutes / 60) * entry.hourly_rate)}
+                        {formatCurrency(getEntryAmount(entry))}
                       </div>
                       <div className="flex gap-2">
                         <Button

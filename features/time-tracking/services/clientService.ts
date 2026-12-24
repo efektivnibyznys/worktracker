@@ -1,5 +1,6 @@
 import { SupabaseClient } from '@supabase/supabase-js'
 import { Database } from '@/types/database'
+import { getEntryAmount } from '@/lib/utils/calculations'
 import { BaseService } from '@/lib/supabase/services/baseService'
 import { Client, ClientWithStats } from '../types/client.types'
 
@@ -20,7 +21,7 @@ export class ClientService extends BaseService<'clients'> {
     // Get all entries for this client
     const { data: entries } = await this.supabase
       .from('entries')
-      .select('duration_minutes, hourly_rate')
+      .select('duration_minutes, hourly_rate, fixed_price')
       .eq('client_id', id)
 
     // Get phases count
@@ -31,10 +32,7 @@ export class ClientService extends BaseService<'clients'> {
 
     // Calculate statistics
     const totalMinutes = entries?.reduce((sum, e) => sum + e.duration_minutes, 0) || 0
-    const totalAmount = entries?.reduce((sum, e) => {
-      const hours = e.duration_minutes / 60
-      return sum + (hours * e.hourly_rate)
-    }, 0) || 0
+    const totalAmount = entries?.reduce((sum, e) => sum + getEntryAmount(e), 0) || 0
 
     return {
       ...client,
@@ -71,7 +69,7 @@ export class ClientService extends BaseService<'clients'> {
     // Using separate queries is more maintainable than complex JOINs
     const { data: allEntries } = await this.supabase
       .from('entries')
-      .select('client_id, duration_minutes, hourly_rate')
+      .select('client_id, duration_minutes, hourly_rate, fixed_price')
 
     const { data: allPhases } = await this.supabase
       .from('phases')
@@ -83,10 +81,7 @@ export class ClientService extends BaseService<'clients'> {
       const clientPhases = allPhases?.filter(p => p.client_id === client.id) || []
 
       const totalMinutes = clientEntries.reduce((sum, e) => sum + e.duration_minutes, 0)
-      const totalAmount = clientEntries.reduce((sum, e) => {
-        const hours = e.duration_minutes / 60
-        return sum + (hours * e.hourly_rate)
-      }, 0)
+      const totalAmount = clientEntries.reduce((sum, e) => sum + getEntryAmount(e), 0)
 
       return {
         ...client,

@@ -15,6 +15,7 @@ import {
 } from 'date-fns'
 import { cs } from 'date-fns/locale'
 import { Database } from '@/types/database'
+import { getEntryAmount } from './calculations'
 import { getDashboardFinancialRecords } from '@/features/billing/lib/dashboardIncome'
 import type { DashboardInvoice, DashboardFinancialRecord } from '@/features/billing/lib/dashboardIncome'
 
@@ -110,10 +111,7 @@ export function prepareTimelineData(
     // Počítáme statistiky
     const totalMinutes = entriesInInterval.reduce((sum, e) => sum + e.duration_minutes, 0)
     const hours = totalMinutes / 60
-    const amount = entriesInInterval.reduce((sum, e) => {
-      const entryHours = e.duration_minutes / 60
-      return sum + (entryHours * e.hourly_rate)
-    }, 0)
+    const amount = entriesInInterval.reduce((sum, e) => sum + getEntryAmount(e), 0)
 
     // Formátování data podle groupBy
     let dateLabel: string
@@ -193,10 +191,7 @@ export function prepareDistributionData(
   const items = Array.from(grouped.entries()).map(([key, data]) => {
     const totalMinutes = data.entries.reduce((sum, e) => sum + e.duration_minutes, 0)
     const hours = totalMinutes / 60
-    const amount = data.entries.reduce((sum, e) => {
-      const entryHours = e.duration_minutes / 60
-      return sum + (entryHours * e.hourly_rate)
-    }, 0)
+    const amount = data.entries.reduce((sum, e) => sum + getEntryAmount(e), 0)
 
     return {
       id: key,
@@ -563,7 +558,7 @@ export function prepareWeeklyActivityData(
     const totalMinutes = dayEntries.reduce((sum, e) => sum + e.duration_minutes, 0)
 
     // Pokud máme data, spočítáme průměr (celkové hodiny / počet různých datumů)
-    const uniqueDates = new Set(dayEntries.map(e => e.date))
+    const uniqueDates = new Set(dayEntries.filter(e => e.duration_minutes > 0).map(e => e.date))
     const avgMinutes = uniqueDates.size > 0 ? totalMinutes / uniqueDates.size : 0
     const avgHours = avgMinutes / 60
 
@@ -628,10 +623,7 @@ export function prepareAverageRateData(
 
     // Vážený průměr: (suma (hours * rate)) / (suma hours)
     const totalMinutes = monthEntries.reduce((sum, e) => sum + e.duration_minutes, 0)
-    const weightedSum = monthEntries.reduce((sum, e) => {
-      const hours = e.duration_minutes / 60
-      return sum + (hours * e.hourly_rate)
-    }, 0)
+    const weightedSum = monthEntries.filter(e => e.duration_minutes > 0).reduce((sum, e) => sum + getEntryAmount(e), 0)
 
     const totalHours = totalMinutes / 60
     const averageRate = totalHours > 0 ? weightedSum / totalHours : 0

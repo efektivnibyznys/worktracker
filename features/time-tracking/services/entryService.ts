@@ -1,5 +1,6 @@
 import { SupabaseClient } from '@supabase/supabase-js'
 import { Database } from '@/types/database'
+import { getEntryAmount } from '@/lib/utils/calculations'
 import { BaseService } from '@/lib/supabase/services/baseService'
 import { Entry, EntryWithRelations, EntryFilters } from '../types/entry.types'
 
@@ -50,7 +51,8 @@ export class EntryService extends BaseService<'entries'> {
 
     const { data, error } = await query
       .order('date', { ascending: false })
-      .order('start_time', { ascending: false })
+      .order('start_time', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false })
 
     if (error) throw error
     return (data || []) as EntryWithRelations[]
@@ -66,7 +68,8 @@ export class EntryService extends BaseService<'entries'> {
       .gte('date', dateFrom)
       .lte('date', dateTo)
       .order('date', { ascending: false })
-      .order('start_time', { ascending: false })
+      .order('start_time', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false })
 
     if (error) throw error
     return data || []
@@ -150,10 +153,7 @@ export class EntryService extends BaseService<'entries'> {
     const entries = await this.getByYear(year)
 
     const totalMinutes = entries.reduce((sum, e) => sum + e.duration_minutes, 0)
-    const totalAmount = entries.reduce((sum, e) => {
-      const hours = e.duration_minutes / 60
-      return sum + (hours * e.hourly_rate)
-    }, 0)
+    const totalAmount = entries.reduce((sum, e) => sum + getEntryAmount(e), 0)
 
     return {
       year,

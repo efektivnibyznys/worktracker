@@ -36,6 +36,9 @@ function createEntry(index: number): EntryWithRelations {
     created_at: '2026-08-15T09:00:00.000Z',
     billing_status: 'unbilled',
     invoice_id: null,
+    activity_id: null,
+    fixed_price: null,
+    quantity: null,
     client: {
       id: 'client-1',
       name: 'Žluťoučký mezinárodní klient s velmi dlouhým obchodním názvem',

@@ -19,8 +19,8 @@ import {
 } from '@/components/ui/select'
 import { formatCurrency } from '@/lib/utils/currency'
 import { formatDate } from '@/lib/utils/date'
-import { formatTime } from '@/lib/utils/time'
-import { calculateStats } from '@/lib/utils/calculations'
+import { formatEntryDuration, formatTime, formatTimeRange, shortTime } from '@/lib/utils/time'
+import { calculateStats, getEntryAmount } from '@/lib/utils/calculations'
 import type { EntryFilters } from '@/features/time-tracking/types/entry.types'
 import { usePageMetadata } from '@/lib/hooks/usePageMetadata'
 import { logger } from '@/lib/utils/logger'
@@ -121,7 +121,7 @@ export default function ReportsPage() {
     notionText += '|-------|-----|-------|--------|--------|\n'
 
     selectedEntries.forEach(entry => {
-      notionText += `| ${formatDate(entry.date)} | ${entry.start_time.slice(0, 5)}-${entry.end_time.slice(0, 5)} | ${entry.description} | ${formatTime(entry.duration_minutes)} | ${formatCurrency((entry.duration_minutes / 60) * entry.hourly_rate)} |\n`
+      notionText += `| ${formatDate(entry.date)} | ${formatTimeRange(shortTime(entry.start_time), shortTime(entry.end_time), '-')} | ${entry.description} | ${formatEntryDuration(entry.duration_minutes)} | ${formatCurrency(getEntryAmount(entry))} |\n`
     })
 
     try {

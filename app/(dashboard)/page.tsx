@@ -7,7 +7,8 @@ import { QuickAddForm, QuickAddSubmitData } from '@/features/time-tracking/compo
 import { useDashboardEntries } from '@/features/time-tracking/hooks/useEntries'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatCurrency } from '@/lib/utils/currency'
-import { formatTime, calculateDuration } from '@/lib/utils/time'
+import { formatEntryRate, getEntryAmount } from '@/lib/utils/calculations'
+import { formatEntryDuration, formatTime, formatTimeRange } from '@/lib/utils/time'
 import { formatDate } from '@/lib/utils/date'
 import { calculateDashboardStats, getDashboardPeriodRanges, getDashboardYears } from '@/features/billing/lib/dashboardIncome'
 import { useDashboardInvoices } from '@/features/billing/hooks/useDashboardInvoices'
@@ -92,10 +93,7 @@ export default function DashboardPage() {
     [entries]
   )
   const totalAmount = useMemo(
-    () => entries.reduce((sum, e) => {
-      const hours = e.duration_minutes / 60
-      return sum + (hours * e.hourly_rate)
-    }, 0),
+    () => entries.reduce((sum, e) => sum + getEntryAmount(e), 0),
     [entries]
   )
 
@@ -492,14 +490,14 @@ export default function DashboardPage() {
                           <p className="text-gray-700 mb-2">{entry.description}</p>
                           <div className="flex flex-wrap gap-4 text-sm text-gray-600">
                             <span>📅 {formatDate(entry.date)}</span>
-                            <span>🕐 {entry.start_time} - {entry.end_time}</span>
-                            <span>⏱️ {formatTime(entry.duration_minutes)}</span>
-                            <span>💰 {formatCurrency(entry.hourly_rate)}/h</span>
+                            <span>🕐 {formatTimeRange(entry.start_time, entry.end_time)}</span>
+                            <span>⏱️ {formatEntryDuration(entry.duration_minutes)}</span>
+                            <span>💰 {formatEntryRate(entry)}</span>
                           </div>
                         </div>
                         <div className="flex flex-col items-end gap-2">
                           <div className="text-2xl font-bold text-gray-900">
-                            {formatCurrency((entry.duration_minutes / 60) * entry.hourly_rate)}
+                            {formatCurrency(getEntryAmount(entry))}
                           </div>
                           <Button
                             variant="outline"

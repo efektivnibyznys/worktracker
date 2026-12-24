@@ -1,8 +1,9 @@
 import { Document, Font, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
 import type { EntryWithRelations } from '@/features/time-tracking/types/entry.types'
 import { formatCurrency } from '@/lib/utils/currency'
+import { getEntryAmount } from '@/lib/utils/calculations'
 import { formatDate } from '@/lib/utils/date'
-import { formatTime } from '@/lib/utils/time'
+import { formatEntryDuration, formatTime, formatTimeRange, shortTime } from '@/lib/utils/time'
 import {
   getReportSummaryVisibility,
   paginateReportEntries,
@@ -131,10 +132,6 @@ interface ReportPdfProps {
   fontFamily?: string
 }
 
-function formatTimeValue(value: string) {
-  return value.slice(0, 5)
-}
-
 function renderCell(entry: EntryWithRelations, columnId: ReportColumnId) {
   switch (columnId) {
     case 'date':
@@ -146,15 +143,15 @@ function renderCell(entry: EntryWithRelations, columnId: ReportColumnId) {
     case 'phase':
       return entry.phase?.name || '—'
     case 'timeRange':
-      return `${formatTimeValue(entry.start_time)}–${formatTimeValue(entry.end_time)}`
+      return formatTimeRange(shortTime(entry.start_time), shortTime(entry.end_time), '–')
     case 'description':
       return entry.description
     case 'duration':
-      return formatTime(entry.duration_minutes)
+      return formatEntryDuration(entry.duration_minutes)
     case 'hourlyRate':
-      return formatCurrency(entry.hourly_rate)
+      return entry.fixed_price != null ? 'pevná cena' : formatCurrency(entry.hourly_rate)
     case 'amount':
-      return formatCurrency((entry.duration_minutes / 60) * entry.hourly_rate)
+      return formatCurrency(getEntryAmount(entry))
   }
 }
 
