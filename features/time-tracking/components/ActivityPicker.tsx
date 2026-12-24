@@ -14,6 +14,8 @@ interface ActivityPickerProps {
   activities: Activity[]
   entries: ActivityEntry[]
   clientId: string
+  /** The price list failed to load, so an empty list does not mean there are no activities. */
+  isUnavailable?: boolean
   onPick: (activity: Activity) => void
   onCustom: () => void
 }
@@ -36,7 +38,7 @@ function ActivityButton({ activity, onPick }: { activity: Activity; onPick: (act
   )
 }
 
-export function ActivityPicker({ activities, entries, clientId, onPick, onCustom }: ActivityPickerProps) {
+export function ActivityPicker({ activities, entries, clientId, isUnavailable, onPick, onCustom }: ActivityPickerProps) {
   const searchId = useId()
   const [isCatalogOpen, setIsCatalogOpen] = useState(false)
   const [search, setSearch] = useState('')
@@ -46,7 +48,7 @@ export function ActivityPicker({ activities, entries, clientId, onPick, onCustom
 
   return (
     <div className="space-y-3">
-      {suggested.length === 0 ? (
+      {suggested.length === 0 ? !isUnavailable && (
         <p className="text-sm text-gray-600">
           V ceníku zatím není žádná činnost.{' '}
           <Link href="/pricing" className="font-medium underline">Otevřít Ceník</Link>

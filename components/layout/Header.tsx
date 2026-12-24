@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useState, useEffect } from 'react'
+import { clearDraft } from '@/features/time-tracking/lib/entryDraft'
 import { useAuth } from '@/lib/hooks/useAuth'
 import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
@@ -34,9 +35,10 @@ export function Header() {
   }, [])
 
   const handleSignOut = useCallback(async () => {
-    await signOut()
+    const { error } = await signOut()
+    if (!error && user) clearDraft(user.id)
     router.push('/login')
-  }, [signOut, router])
+  }, [signOut, router, user])
 
   const toggleMobileMenu = () => {
     setMobileMenuOpen(!mobileMenuOpen)

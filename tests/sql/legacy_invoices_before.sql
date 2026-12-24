@@ -8,6 +8,11 @@ INSERT INTO public.clients(id, user_id, name) VALUES
 INSERT INTO public.phases(id, user_id, client_id, name) VALUES
   ('50000000-0000-0000-0000-000000000051', '00000000-0000-0000-0000-000000000051', '10000000-0000-0000-0000-000000000051', 'Návrh'),
   ('50000000-0000-0000-0000-000000000052', '00000000-0000-0000-0000-000000000051', '10000000-0000-0000-0000-000000000051', 'Realizace');
+-- Phases with the same name and rate have no defined order, so their lines may swap.
+INSERT INTO public.phases(id, user_id, client_id, name)
+SELECT ('50000000-0000-0000-0001-' || lpad(n::text, 12, '0'))::uuid, '00000000-0000-0000-0000-000000000051',
+       '10000000-0000-0000-0000-000000000051', 'Opakovaná'
+FROM generate_series(1, 9) AS n;
 INSERT INTO public.projects(id, user_id, client_id, name) VALUES
   ('60000000-0000-0000-0000-000000000051', '00000000-0000-0000-0000-000000000051', '10000000-0000-0000-0000-000000000051', 'Web');
 INSERT INTO public.entries(user_id, client_id, phase_id, project_id, date, start_time, end_time, duration_minutes, description, hourly_rate)
@@ -20,6 +25,11 @@ FROM (VALUES
   ('50000000-0000-0000-0000-000000000052', '60000000-0000-0000-0000-000000000051', '2026-10-02', '09:00', '09:30', 30, 'Zdarma', 0),
   (NULL, NULL, '2026-10-03', '09:00', '09:25', 25, '', 333.33)
 ) AS fixture(phase, project, day, start_time, end_time, minutes, description, rate);
+INSERT INTO public.entries(user_id, client_id, phase_id, date, start_time, end_time, duration_minutes, description, hourly_rate)
+SELECT '00000000-0000-0000-0000-000000000051', '10000000-0000-0000-0000-000000000051',
+       ('50000000-0000-0000-0001-' || lpad(n::text, 12, '0'))::uuid,
+       '2026-10-04', '09:00', time '09:00' + n * interval '1 minute', n, 'Opakovaná ' || n, 850
+FROM generate_series(1, 9) AS n;
 \endif
 
 CREATE FUNCTION public.test_legacy_invoice_lines()

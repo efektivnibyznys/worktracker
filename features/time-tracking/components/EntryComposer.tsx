@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/lib/stores/authStore'
 import { formatCurrency } from '@/lib/utils/currency'
@@ -18,10 +18,12 @@ import {
   validateLine,
   type EntryLine,
 } from '../lib/activityPricing'
+import { clearDraft, loadDraft, storeDraft } from '../lib/entryDraft'
 import type { EntryInsert } from '../types/entry.types'
 import { ActivityPicker } from './ActivityPicker'
 import { EntryContextFields } from './EntryContextFields'
 import { EntryLineRow } from './EntryLineRow'
+import { LoadErrorNotice } from './LoadErrorNotice'
 
 interface EntryComposerProps {
   /** Must reject when saving fails, so the lines stay in the form. */
@@ -30,16 +32,21 @@ interface EntryComposerProps {
 
 export function EntryComposer({ onSubmit }: EntryComposerProps) {
   const { user } = useAuthStore()
+  const userId = user?.id
   const { activities, activityEntries, isLoading, error: activitiesError } = useActivities()
-  const [clientId, setClientId] = useState('')
-  const [projectChoice, setProjectChoice] = useState<RelationChoice>()
-  const [phaseChoice, setPhaseChoice] = useState<RelationChoice>()
-  const [date, setDate] = useState(getTodayDate)
-  const [lines, setLines] = useState<EntryLine[]>([])
+  const [draft] = useState(() => loadDraft(userId))
+  const [clientId, setClientId] = useState(draft?.clientId ?? '')
+  const [projectChoice, setProjectChoice] = useState<RelationChoice>(draft?.projectChoice)
+  const [phaseChoice, setPhaseChoice] = useState<RelationChoice>(draft?.phaseChoice)
+  const [date, setDate] = useState(() => draft?.date ?? getTodayDate())
+  const [lines, setLines] = useState<EntryLine[]>(draft?.lines ?? [])
   const [isSaving, setIsSaving] = useState(false)
   // State disables the form on the next render; the ref stops a second click before that.
   const isSubmitting = useRef(false)
-  const nextKey = useRef(0)
+
+  useEffect(() => {
+    if (userId) storeDraft(userId, { clientId, projectChoice, phaseChoice, date, lines })
+  }, [userId, clientId, projectChoice, phaseChoice, date, lines])
 
   const { clients, projects, phases, projectId, phaseId, rates, ratesReady, ratesError } =
     useEntryContext(clientId, projectChoice, phaseChoice)
@@ -49,14 +56,18 @@ export function EntryComposer({ onSubmit }: EntryComposerProps) {
   const isLineError = lines.some(line => validateLine(line) === blocker)
   const total = lines.reduce((sum, line) => sum + getLineAmount(line, rates), 0)
 
-  const createKey = () => String(nextKey.current++)
+  // Becomes the entry id, so saving again after a lost response cannot store the line twice.
+  const createKey = () => crypto.randomUUID()
   const addLine = (line: EntryLine) => setLines(current => [...current, line])
 
   const handleSave = async () => {
-    if (blocker || isSubmitting.current || !user) return
+    if (blocker || isSubmitting.current || !userId) return
     isSubmitting.current = true
     setIsSaving(true)
-    setLines(await saveLines(lines, { userId: user.id, clientId, projectId, phaseId, date, rates }, onSubmit))
+    const remaining = await saveLines(lines, { userId, clientId, projectId, phaseId, date, rates }, onSubmit)
+    // Done here as well, because the form may already be gone.
+    if (remaining.length === 0) clearDraft(userId)
+    setLines(remaining)
     isSubmitting.current = false
     setIsSaving(false)
   }
@@ -86,12 +97,13 @@ export function EntryComposer({ onSubmit }: EntryComposerProps) {
       ) : (
         <>
           {activitiesError && (
-            <p className="text-sm text-red-600">Ceník se nepodařilo načíst. Obnovte stránku.</p>
+            <LoadErrorNotice>Ceník se nepodařilo načíst.</LoadErrorNotice>
           )}
           <ActivityPicker
             activities={activities}
             entries={activityEntries}
             clientId={clientId}
+            isUnavailable={Boolean(activitiesError)}
             onPick={activity => addLine(createActivityLine(activity, createKey()))}
             onCustom={() => addLine(createCustomLine(createKey()))}
           />
@@ -117,7 +129,7 @@ export function EntryComposer({ onSubmit }: EntryComposerProps) {
             <div className="text-lg font-bold">Celkem {formatCurrency(total)}</div>
             <div className="flex flex-wrap items-center gap-3">
               {ratesError ? (
-                <span className="text-sm text-red-600">Sazby se nepodařilo načíst. Obnovte stránku.</span>
+                <LoadErrorNotice>Sazby se nepodařilo načíst.</LoadErrorNotice>
               ) : blocker && !isLineError && (
                 <span className="text-sm text-gray-600">{blocker}</span>
               )}

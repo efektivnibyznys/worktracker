@@ -343,7 +343,7 @@ class EntryService extends BaseService<'entries'> {
   getToday(): Promise<Entry[]>
   getThisWeek(): Promise<Entry[]>
   getThisMonth(): Promise<Entry[]>
-  createMany(entries: EntryInsert[]): Promise<Entry[]>  // One INSERT: all or nothing
+  createMany(entries: EntryInsert[]): Promise<Entry[]>  // One upsert by id: all or nothing
 }
 ```
 
@@ -768,7 +768,7 @@ const SETTINGS_KEY = 'settings'
 └──────────────┘     └─────────────────┘
 ```
 
-All lines are saved by one INSERT, so either every line is stored or none. After a failure the form keeps the lines.
+All lines are saved by one request, so either every line is stored or none. The line's id becomes the entry's id, so repeating a request whose response was lost cannot create duplicates. After a failure the form keeps the lines, and `entryDraft.ts` keeps them in the tab's `sessionStorage` for the same account, because an expired session removes the whole form. Saving or signing out clears the draft.
 
 ### Pricing an Entry
 
@@ -1071,7 +1071,7 @@ determineTimelineGrouping(dateRange): 'day' | 'week' | 'month'
 
 **Cause:** The application was deployed before the database change.
 
-**Solution:** Apply `supabase/migrations/20261224_add_activities.sql` first, then deploy. The previous application version keeps working on the migrated database.
+**Solution:** Apply `supabase/migrations/20261224_add_activities.sql` first, then deploy. The previous application version keeps working on the migrated database until the first catalogue entry is saved (see `docs/BACKUPS.md`).
 
 #### 19. A Tailwind class has no effect in `features/`
 

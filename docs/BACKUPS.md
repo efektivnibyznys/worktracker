@@ -12,6 +12,8 @@ Record counts of `clients`, `phases`, `projects`, `entries`, `settings`, `invoic
 
 Before applying `20261224_add_activities.sql` to production, run the backup workflow manually from a branch that contains the migration. The rehearsal applies it to the restored snapshot and compares every existing row. Apply the migration first and deploy the application afterwards: the old application works with the new schema, the new application does not work with the old one.
 
+Returning to the old application is safe only until the first catalogue entry is saved. The old version counts fixed prices as zero and its reports fail on entries without a start time. After that, fix the new version instead of rolling back.
+
 ## Schedule and setup
 
 - Daily at 02:17 UTC; manual runs are available from GitHub Actions.

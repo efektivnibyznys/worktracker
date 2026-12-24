@@ -14,6 +14,7 @@ export interface AgreedRates {
 
 /** One line of the entry form. Prices are resolved on demand, so a client change reprices it. */
 export interface EntryLine {
+  /** Id of the saved entry. */
   key: string
   activityId: string | null
   pricingType: 'hourly' | 'fixed'
@@ -190,7 +191,7 @@ export async function saveLines(
   onSubmit: (rows: EntryInsert[]) => Promise<void>
 ): Promise<EntryLine[]> {
   try {
-    await onSubmit(lines.map(line => toEntryInsert(line, context)))
+    await onSubmit(lines.map(line => ({ id: line.key, ...toEntryInsert(line, context) })))
     return []
   } catch {
     // The caller has already told the user; keep the lines for another attempt.

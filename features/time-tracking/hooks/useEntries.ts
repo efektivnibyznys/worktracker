@@ -39,7 +39,8 @@ export function useEntries(filters?: EntryFilters) {
   // Create entries mutation
   const createEntries = useMutation({
     mutationFn: (rows: EntryInsert[]) => entryService.createMany(rows),
-    onSuccess: () => {
+    // Also after a failure: the entries may be stored even if the response got lost.
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: [ENTRIES_KEY] })
     },
   })

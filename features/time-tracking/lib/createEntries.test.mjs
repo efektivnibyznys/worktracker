@@ -15,15 +15,20 @@ const context = {
   rates: { project: null, phase: null, client: null, fallback: 850 },
 }
 
-test('several entries are stored by one request, so they are saved together or not at all', async () => {
+test('entries are stored together, and repeating the request cannot store them twice', async () => {
   const requests = []
   const service = serviceWith(async (url, init) => {
-    requests.push({ method: init.method, body: JSON.parse(init.body) })
+    requests.push({
+      method: init.method,
+      conflict: new URL(url).searchParams.get('on_conflict'),
+      merges: new Headers(init.headers).get('prefer').includes('resolution=merge-duplicates'),
+      body: JSON.parse(init.body),
+    })
     return json(requests[0].body, 201)
   })
-  const rows = [{ description: 'X' }, { description: 'Y' }]
+  const rows = [{ id: 'a', description: 'X' }, { id: 'b', description: 'Y' }]
   assert.deepEqual(await service.createMany(rows), rows)
-  assert.deepEqual(requests, [{ method: 'POST', body: rows }])
+  assert.deepEqual(requests, [{ method: 'POST', conflict: 'id', merges: true, body: rows }])
 })
 
 test('a rejected batch is reported', async () => {
@@ -35,6 +40,7 @@ test('lines leave the form only after they are saved', async () => {
   let saved
   assert.deepEqual(await saveLines(lines, context, async rows => { saved = rows }), [])
   assert.deepEqual(saved.map(row => [row.description, row.fixed_price, row.hourly_rate]), [['X', 350, 0], ['Y', null, 850]])
+  assert.deepEqual(saved.map(row => row.id), ['a', 'b'])
   assert.equal(await saveLines(lines, context, async () => { throw new Error('offline') }), lines)
 })
 

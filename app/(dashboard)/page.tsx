@@ -46,6 +46,8 @@ import {
   prepareAverageRateData,
 } from '@/lib/utils/chartData'
 import { useSettings } from '@/features/time-tracking/hooks/useSettings'
+import { loadDraft } from '@/features/time-tracking/lib/entryDraft'
+import { useAuthStore } from '@/lib/stores/authStore'
 
 export default function DashboardPage() {
   usePageMetadata({
@@ -53,6 +55,7 @@ export default function DashboardPage() {
     description: 'Přehled odpracované doby a rychlé přidání záznamu'
   })
 
+  const { user } = useAuthStore()
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear())
   const { yearEntries, weekEntries, isCurrentYear, isLoading: entriesLoading, error: entriesError } = useDashboardEntries(selectedYear)
   const { invoices: dashboardInvoices, isLoading: invoicesLoading, error: invoicesError } = useDashboardInvoices()
@@ -66,7 +69,8 @@ export default function DashboardPage() {
   const [filters, setFilters] = useState<EntryFilters>({})
   const [selectedClientId, setSelectedClientId] = useState<string>('')
   const [deletingId, setDeletingId] = useState<string | null>(null)
-  const [isQuickAddOpen, setIsQuickAddOpen] = useState(false)
+  // Unsaved lines restored after a lost session must be visible.
+  const [isQuickAddOpen, setIsQuickAddOpen] = useState(() => loadDraft(user?.id) !== null)
   const [isEntriesListOpen, setIsEntriesListOpen] = useState(false)
 
   const { clients } = useClients()

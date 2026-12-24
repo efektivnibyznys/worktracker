@@ -24,6 +24,7 @@ import { getSelectableActivities } from '../lib/activityStats'
 import type { EntryInsert, EntryWithRelations } from '../types/entry.types'
 import { EntryContextFields } from './EntryContextFields'
 import { EntryLineRow } from './EntryLineRow'
+import { LoadErrorNotice } from './LoadErrorNotice'
 
 const NO_ACTIVITY = 'none'
 
@@ -70,7 +71,7 @@ function EditEntryForm({ entry, onCancel, onSubmit, isLoading }: EditEntryFormPr
   const [phaseId, setPhaseId] = useState(entry.phase_id)
   const [date, setDate] = useState(entry.date)
   const [line, setLine] = useState(() => entryToLine(entry))
-  const { clients, projects, phases, rates, ratesReady } = useEntryContext(clientId, projectId, phaseId)
+  const { clients, projects, phases, rates, ratesReady, ratesError } = useEntryContext(clientId, projectId, phaseId)
   const { activities } = useActivities()
 
   const selectableActivities = getSelectableActivities(activities, entry.activity_id)
@@ -132,6 +133,8 @@ function EditEntryForm({ entry, onCancel, onSubmit, isLoading }: EditEntryFormPr
         showAgreedRateNotice={line.activityId !== entry.activity_id && hasAgreedRate(rates)}
         onChange={setLine}
       />
+
+      {needsRates && ratesError && <LoadErrorNotice>Sazby se nepodařilo načíst.</LoadErrorNotice>}
 
       <DialogFooter className="gap-2">
         <Button type="button" variant="outline" onClick={onCancel} disabled={isLoading}>

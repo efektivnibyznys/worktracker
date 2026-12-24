@@ -60,12 +60,13 @@ export class EntryService extends BaseService<'entries'> {
   }
 
   /**
-   * Create several entries in one request: either all of them are saved, or none
+   * Create several entries in one request: either all of them are saved, or none.
+   * Repeating the request with the same ids overwrites the entries instead of duplicating them.
    */
   async createMany(rows: EntryInsert[]): Promise<Entry[]> {
     const { data, error } = await this.supabase
       .from(this.tableName)
-      .insert(rows)
+      .upsert(rows, { onConflict: 'id' })
       .select()
 
     if (error) throw error

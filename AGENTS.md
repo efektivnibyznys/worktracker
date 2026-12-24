@@ -147,7 +147,7 @@ interface CreateLinkedInvoiceInput {
 ### Creating Time Entry
 ```
 EntryComposer → useEntries().createEntries.mutateAsync(rows)
-  → EntryService.createMany(rows) → one Supabase INSERT (all or nothing)
+  → EntryService.createMany(rows) → one Supabase upsert by id (all or nothing, safe to repeat)
   → onSuccess: invalidateQueries([ENTRIES_KEY])
   → UI re-renders with new data
 ```
