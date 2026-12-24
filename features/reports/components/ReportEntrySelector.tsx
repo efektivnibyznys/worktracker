@@ -5,8 +5,9 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import type { EntryWithRelations } from '@/features/time-tracking/types/entry.types'
 import { formatCurrency } from '@/lib/utils/currency'
+import { getEntryAmount } from '@/lib/utils/calculations'
 import { formatDate } from '@/lib/utils/date'
-import { formatTime } from '@/lib/utils/time'
+import { formatEntryDuration, formatTimeRange, shortTime } from '@/lib/utils/time'
 
 interface ReportEntrySelectorProps {
   entries: EntryWithRelations[]
@@ -70,7 +71,7 @@ export function ReportEntrySelector({
       <div className="max-h-[520px] space-y-2 overflow-y-auto pr-1">
         {entries.map(entry => {
           const isSelected = selectedSet.has(entry.id)
-          const amount = (entry.duration_minutes / 60) * entry.hourly_rate
+          const amount = getEntryAmount(entry)
 
           return (
             <label
@@ -97,7 +98,7 @@ export function ReportEntrySelector({
                 </div>
                 <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-gray-600">
                   <span>{formatDate(entry.date)}</span>
-                  <span>{entry.start_time.slice(0, 5)}–{entry.end_time.slice(0, 5)}</span>
+                  {entry.start_time && <span>{formatTimeRange(shortTime(entry.start_time), shortTime(entry.end_time), '–')}</span>}
                   {entry.project && <span>Projekt: {entry.project.name}</span>}
                   {entry.phase && <span>Fáze: {entry.phase.name}</span>}
                 </div>
@@ -105,7 +106,7 @@ export function ReportEntrySelector({
 
               <div className="shrink-0 text-right">
                 <div className="font-semibold text-gray-900">{formatCurrency(amount)}</div>
-                <div className="text-sm text-gray-600">{formatTime(entry.duration_minutes)}</div>
+                <div className="text-sm text-gray-600">{formatEntryDuration(entry.duration_minutes)}</div>
               </div>
             </label>
           )

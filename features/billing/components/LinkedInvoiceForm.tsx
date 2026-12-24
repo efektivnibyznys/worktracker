@@ -23,7 +23,8 @@ import { useClients } from '@/features/time-tracking/hooks/useClients'
 import { useSettings } from '@/features/time-tracking/hooks/useSettings'
 import { useAuthStore } from '@/lib/stores/authStore'
 import { formatCurrency } from '@/lib/utils/currency'
-import { formatTime } from '@/lib/utils/time'
+import { getEntryAmount } from '@/lib/utils/calculations'
+import { formatEntryDuration, formatTime } from '@/lib/utils/time'
 import { formatDate } from '@/lib/utils/date'
 import type { CreateLinkedInvoiceInput } from '../types/invoice.types'
 import type { EntryWithRelations } from '@/features/time-tracking/types/entry.types'
@@ -106,10 +107,7 @@ export function LinkedInvoiceForm({
   // Calculate totals from effective entries
   const totals = useMemo(() => {
     const totalMinutes = effectiveEntries.reduce((sum, e) => sum + e.duration_minutes, 0)
-    const subtotal = effectiveEntries.reduce((sum, e) => {
-      const hours = e.duration_minutes / 60
-      return sum + (hours * e.hourly_rate)
-    }, 0)
+    const subtotal = effectiveEntries.reduce((sum, e) => sum + getEntryAmount(e), 0)
     return { totalMinutes, subtotal, count: effectiveEntries.length }
   }, [effectiveEntries])
 
@@ -261,9 +259,9 @@ export function LinkedInvoiceForm({
                     )}
                   </div>
                   <div className="text-left sm:text-right flex sm:flex-col gap-2 sm:gap-0 shrink-0">
-                    <span className="font-medium">{formatTime(entry.duration_minutes)}</span>
+                    <span className="font-medium">{formatEntryDuration(entry.duration_minutes)}</span>
                     <span className="text-gray-500">
-                      {formatCurrency((entry.duration_minutes / 60) * entry.hourly_rate)}
+                      {formatCurrency(getEntryAmount(entry))}
                     </span>
                   </div>
                 </div>
@@ -316,6 +314,7 @@ export function LinkedInvoiceForm({
                 <SelectItem value="phase">Seskupit podle fáze</SelectItem>
                 <SelectItem value="project">Seskupit podle projektu</SelectItem>
                 <SelectItem value="day">Seskupit podle dne</SelectItem>
+                <SelectItem value="activity">Seskupit podle činnosti</SelectItem>
                 <SelectItem value="custom">Vlastní text (jedna položka)</SelectItem>
               </SelectContent>
             </Select>

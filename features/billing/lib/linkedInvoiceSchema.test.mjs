@@ -26,7 +26,7 @@ test('custom descriptions accept 1000 characters and reject longer text', () => 
 })
 
 test('existing grouping choices do not require a custom description', () => {
-  for (const group_by of ['entry', 'phase', 'project', 'day']) {
+  for (const group_by of ['entry', 'phase', 'project', 'day', 'activity']) {
     assert.equal(linkedInvoiceSchema.safeParse({ ...form, group_by }).success, true)
   }
 })

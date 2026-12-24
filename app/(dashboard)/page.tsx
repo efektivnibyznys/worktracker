@@ -3,11 +3,12 @@
 import { useState, useMemo, useCallback } from 'react'
 import { toast } from 'sonner'
 import { logger } from '@/lib/utils/logger'
-import { QuickAddForm, QuickAddSubmitData } from '@/features/time-tracking/components/QuickAddForm'
+import { EntryComposer } from '@/features/time-tracking/components/EntryComposer'
 import { useDashboardEntries } from '@/features/time-tracking/hooks/useEntries'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatCurrency } from '@/lib/utils/currency'
-import { formatTime, calculateDuration } from '@/lib/utils/time'
+import { formatEntryRate, getEntryAmount } from '@/lib/utils/calculations'
+import { formatEntryDuration, formatTime, formatTimeRange } from '@/lib/utils/time'
 import { formatDate } from '@/lib/utils/date'
 import { calculateDashboardStats, getDashboardPeriodRanges, getDashboardYears } from '@/features/billing/lib/dashboardIncome'
 import { useDashboardInvoices } from '@/features/billing/hooks/useDashboardInvoices'
@@ -22,11 +23,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { useAuthStore } from '@/lib/stores/authStore'
 import { useEntries } from '@/features/time-tracking/hooks/useEntries'
 import { useClients } from '@/features/time-tracking/hooks/useClients'
 import { usePhases } from '@/features/time-tracking/hooks/usePhases'
-import { EntryFilters } from '@/features/time-tracking/types/entry.types'
+import { EntryFilters, EntryInsert } from '@/features/time-tracking/types/entry.types'
 import { usePageMetadata } from '@/lib/hooks/usePageMetadata'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { BillingStatusChart } from '@/features/time-tracking/components/charts/BillingStatusChart'
@@ -46,6 +46,8 @@ import {
   prepareAverageRateData,
 } from '@/lib/utils/chartData'
 import { useSettings } from '@/features/time-tracking/hooks/useSettings'
+import { loadDraft } from '@/features/time-tracking/lib/entryDraft'
+import { useAuthStore } from '@/lib/stores/authStore'
 
 export default function DashboardPage() {
   usePageMetadata({
@@ -67,7 +69,8 @@ export default function DashboardPage() {
   const [filters, setFilters] = useState<EntryFilters>({})
   const [selectedClientId, setSelectedClientId] = useState<string>('')
   const [deletingId, setDeletingId] = useState<string | null>(null)
-  const [isQuickAddOpen, setIsQuickAddOpen] = useState(false)
+  // Unsaved lines restored after a lost session must be visible.
+  const [isQuickAddOpen, setIsQuickAddOpen] = useState(() => loadDraft(user?.id) !== null)
   const [isEntriesListOpen, setIsEntriesListOpen] = useState(false)
 
   const { clients } = useClients()
@@ -78,7 +81,7 @@ export default function DashboardPage() {
     year: selectedYear
   }), [filters, selectedYear])
 
-  const { entries, createEntry, deleteEntry } = useEntries(entriesFilters)
+  const { entries, createEntries, deleteEntry } = useEntries(entriesFilters)
 
   const ranges = getDashboardPeriodRanges(selectedYear)
   const todayStats = calculateDashboardStats(yearEntries, yearInvoices, ...ranges.today)
@@ -92,10 +95,7 @@ export default function DashboardPage() {
     [entries]
   )
   const totalAmount = useMemo(
-    () => entries.reduce((sum, e) => {
-      const hours = e.duration_minutes / 60
-      return sum + (hours * e.hourly_rate)
-    }, 0),
+    () => entries.reduce((sum, e) => sum + getEntryAmount(e), 0),
     [entries]
   )
 
@@ -130,21 +130,19 @@ export default function DashboardPage() {
     [yearEntries, selectedYear, settings]
   )
 
-  const handleQuickAdd = useCallback(async (data: QuickAddSubmitData) => {
+  const handleQuickAdd = useCallback(async (rows: EntryInsert[]) => {
     try {
-      await createEntry.mutateAsync({
-        ...data,
-        user_id: user!.id,
-      })
-      toast.success('Záznam byl úspěšně přidán')
+      await createEntries.mutateAsync(rows)
+      toast.success(rows.length === 1 ? 'Záznam byl uložen' : 'Záznamy byly uloženy')
     } catch (error) {
-      toast.error('Nepodařilo se přidat záznam')
-      logger.error('Failed to create time entry', error, {
+      toast.error('Uložení se nepodařilo. Zkuste to znovu.')
+      logger.error('Failed to create time entries', error, {
         component: 'Dashboard',
         action: 'handleQuickAdd',
       })
+      throw error
     }
-  }, [createEntry, user])
+  }, [createEntries])
 
   const handleFilterChange = useCallback((key: keyof EntryFilters, value: string) => {
     // Validace, že dateFrom/dateTo jsou v rámci selectedYear
@@ -222,14 +220,10 @@ export default function DashboardPage() {
             )}
           </div>
         </CardHeader>
-        {isQuickAddOpen && (
-          <CardContent className="p-0">
-            <QuickAddForm
-              onSubmit={handleQuickAdd}
-              isLoading={createEntry.isPending}
-            />
-          </CardContent>
-        )}
+        {/* Hidden instead of unmounted, so collapsing the card keeps unsaved lines. */}
+        <CardContent className={isQuickAddOpen ? 'p-0' : 'hidden'}>
+          <EntryComposer onSubmit={handleQuickAdd} />
+        </CardContent>
       </Card>
 
       <p className="text-sm text-gray-600">
@@ -492,14 +486,14 @@ export default function DashboardPage() {
                           <p className="text-gray-700 mb-2">{entry.description}</p>
                           <div className="flex flex-wrap gap-4 text-sm text-gray-600">
                             <span>📅 {formatDate(entry.date)}</span>
-                            <span>🕐 {entry.start_time} - {entry.end_time}</span>
-                            <span>⏱️ {formatTime(entry.duration_minutes)}</span>
-                            <span>💰 {formatCurrency(entry.hourly_rate)}/h</span>
+                            {entry.start_time && <span>🕐 {formatTimeRange(entry.start_time, entry.end_time)}</span>}
+                            {entry.duration_minutes > 0 && <span>⏱️ {formatEntryDuration(entry.duration_minutes)}</span>}
+                            <span>💰 {formatEntryRate(entry)}</span>
                           </div>
                         </div>
                         <div className="flex flex-col items-end gap-2">
                           <div className="text-2xl font-bold text-gray-900">
-                            {formatCurrency((entry.duration_minutes / 60) * entry.hourly_rate)}
+                            {formatCurrency(getEntryAmount(entry))}
                           </div>
                           <Button
                             variant="outline"

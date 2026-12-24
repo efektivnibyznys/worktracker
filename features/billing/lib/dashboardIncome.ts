@@ -1,5 +1,6 @@
 import { format, startOfWeek } from 'date-fns'
 import type { Entry } from '@/features/time-tracking/types/entry.types'
+import { getEntryAmount } from '@/lib/utils/calculations'
 import type { Invoice } from '../types/invoice.types'
 
 export type DashboardInvoice = Pick<Invoice,
@@ -25,7 +26,7 @@ export function getDashboardFinancialRecords(
     ...entries.map((entry): DashboardFinancialRecord => ({
       date: entry.date,
       clientId: entry.client_id,
-      amount: entry.duration_minutes / 60 * entry.hourly_rate,
+      amount: getEntryAmount(entry),
       totalMinutes: entry.duration_minutes,
       entryCount: 1,
       invoiceCount: 0,

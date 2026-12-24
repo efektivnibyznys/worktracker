@@ -15,7 +15,7 @@ export function usePhases(clientId?: string) {
   const queryClient = useQueryClient()
 
   // Get phases for a specific client with stats
-  const { data: phases, isLoading, error } = useQuery({
+  const { data: phases, isLoading, isSuccess, error } = useQuery({
     queryKey: [PHASES_KEY, clientId],
     queryFn: () =>
       clientId
@@ -52,6 +52,7 @@ export function usePhases(clientId?: string) {
   return {
     phases: phases || [],
     isLoading,
+    isSuccess,
     error,
     createPhase,
     updatePhase,

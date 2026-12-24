@@ -1,7 +1,8 @@
 import { SupabaseClient } from '@supabase/supabase-js'
 import { Database } from '@/types/database'
+import { getEntryAmount } from '@/lib/utils/calculations'
 import { BaseService } from '@/lib/supabase/services/baseService'
-import { Entry, EntryWithRelations, EntryFilters } from '../types/entry.types'
+import { Entry, EntryInsert, EntryWithRelations, EntryFilters } from '../types/entry.types'
 
 export class EntryService extends BaseService<'entries'> {
   protected readonly tableName = 'entries' as const
@@ -20,7 +21,8 @@ export class EntryService extends BaseService<'entries'> {
         *,
         client:clients(id, name),
         phase:phases(id, name),
-        project:projects(id, name)
+        project:projects(id, name),
+        activity:activities(id, name)
       `)
 
     // Apply filters
@@ -50,10 +52,25 @@ export class EntryService extends BaseService<'entries'> {
 
     const { data, error } = await query
       .order('date', { ascending: false })
-      .order('start_time', { ascending: false })
+      .order('start_time', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false })
 
     if (error) throw error
     return (data || []) as EntryWithRelations[]
+  }
+
+  /**
+   * Create several entries in one request: either all of them are saved, or none.
+   * Repeating the request with the same ids overwrites the entries instead of duplicating them.
+   */
+  async createMany(rows: EntryInsert[]): Promise<Entry[]> {
+    const { data, error } = await this.supabase
+      .from(this.tableName)
+      .upsert(rows, { onConflict: 'id' })
+      .select()
+
+    if (error) throw error
+    return data || []
   }
 
   /**
@@ -66,7 +83,8 @@ export class EntryService extends BaseService<'entries'> {
       .gte('date', dateFrom)
       .lte('date', dateTo)
       .order('date', { ascending: false })
-      .order('start_time', { ascending: false })
+      .order('start_time', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false })
 
     if (error) throw error
     return data || []
@@ -150,10 +168,7 @@ export class EntryService extends BaseService<'entries'> {
     const entries = await this.getByYear(year)
 
     const totalMinutes = entries.reduce((sum, e) => sum + e.duration_minutes, 0)
-    const totalAmount = entries.reduce((sum, e) => {
-      const hours = e.duration_minutes / 60
-      return sum + (hours * e.hourly_rate)
-    }, 0)
+    const totalAmount = entries.reduce((sum, e) => sum + getEntryAmount(e), 0)
 
     return {
       year,

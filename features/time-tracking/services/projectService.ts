@@ -1,5 +1,6 @@
 import { SupabaseClient } from '@supabase/supabase-js'
 import { Database } from '@/types/database'
+import { getEntryAmount } from '@/lib/utils/calculations'
 import { BaseService } from '@/lib/supabase/services/baseService'
 import { Project, ProjectWithStats } from '../types/project.types'
 
@@ -34,15 +35,12 @@ export class ProjectService extends BaseService<'projects'> {
     // Get all entries for this project
     const { data: entries } = await this.supabase
       .from('entries')
-      .select('duration_minutes, hourly_rate')
+      .select('duration_minutes, hourly_rate, fixed_price')
       .eq('project_id', id)
 
     // Calculate statistics
     const totalMinutes = entries?.reduce((sum, e) => sum + e.duration_minutes, 0) || 0
-    const totalAmount = entries?.reduce((sum, e) => {
-      const hours = e.duration_minutes / 60
-      return sum + (hours * e.hourly_rate)
-    }, 0) || 0
+    const totalAmount = entries?.reduce((sum, e) => sum + getEntryAmount(e), 0) || 0
 
     return {
       ...project,
@@ -61,17 +59,14 @@ export class ProjectService extends BaseService<'projects'> {
     // Get all entries for these projects
     const { data: allEntries } = await this.supabase
       .from('entries')
-      .select('project_id, duration_minutes, hourly_rate')
+      .select('project_id, duration_minutes, hourly_rate, fixed_price')
       .eq('client_id', clientId)
 
     return projects.map(project => {
       const projectEntries = allEntries?.filter(e => e.project_id === project.id) || []
 
       const totalMinutes = projectEntries.reduce((sum, e) => sum + e.duration_minutes, 0)
-      const totalAmount = projectEntries.reduce((sum, e) => {
-        const hours = e.duration_minutes / 60
-        return sum + (hours * e.hourly_rate)
-      }, 0)
+      const totalAmount = projectEntries.reduce((sum, e) => sum + getEntryAmount(e), 0)
 
       return {
         ...project,

@@ -60,7 +60,10 @@ worktracker/
 │   │   │   ├── usePhases.ts
 │   │   │   └── useSettings.ts
 │   │   └── components/
-│   │       ├── QuickAddForm.tsx
+│   │       ├── EntryComposer.tsx
+│   │       ├── EntryLineRow.tsx
+│   │       ├── ActivityPicker.tsx
+│   │       ├── ActivityForm.tsx
 │   │       ├── EditEntryDialog.tsx
 │   │       ├── ClientForm.tsx
 │   │       ├── PhaseForm.tsx
@@ -224,28 +227,40 @@ CREATE TABLE phases (
 -- RLS: user_id = auth.uid()
 ```
 
-#### entries
+#### activities
 ```sql
-CREATE TABLE entries (
+CREATE TABLE activities (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id),
-  client_id UUID NOT NULL REFERENCES clients(id),
-  phase_id UUID REFERENCES phases(id),
-  date DATE NOT NULL,
-  start_time TIME NOT NULL,
-  end_time TIME NOT NULL,
-  duration_minutes INTEGER NOT NULL CHECK (duration_minutes > 0),
-  description TEXT NOT NULL,
-  hourly_rate NUMERIC(10,2) NOT NULL CHECK (hourly_rate > 0),
-  billing_status TEXT DEFAULT 'unbilled' CHECK (billing_status IN ('unbilled', 'billed', 'paid')),
-  invoice_id UUID REFERENCES invoices(id),
-  created_at TIMESTAMPTZ DEFAULT now(),
-
-  CONSTRAINT valid_times CHECK (end_time > start_time)
+  name TEXT NOT NULL,
+  invoice_description TEXT,            -- Entry and invoice text; the name is used when empty
+  category TEXT,                       -- Free text used to group the price list
+  pricing_type TEXT NOT NULL,          -- 'hourly' or 'fixed'
+  price NUMERIC(10,2) NOT NULL,        -- Rate per hour, or price per piece
+  default_minutes INTEGER,             -- Prefilled for hourly activities
+  archived_at TIMESTAMPTZ,             -- NULL while the activity is offered
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 -- RLS: user_id = auth.uid()
--- Indexes: (user_id, date), (client_id, date), (phase_id, date)
 ```
+
+The price list lives only in the database. This repository is public: never put real prices or client names in code, tests, docs or commit messages.
+
+#### entries
+
+An entry is worth `fixed_price` when it is set, otherwise `duration_minutes / 60 * hourly_rate`.
+
+| Column | Meaning |
+|--------|---------|
+| `start_time`, `end_time` | Optional, but only together |
+| `duration_minutes` | Can be 0 only for a fixed-price entry |
+| `hourly_rate` | Rate copied at the time of saving; 0 for a fixed-price entry |
+| `activity_id` | Optional link to `activities`; `NULL` for older and free-text entries |
+| `fixed_price` | Total for all pieces, or `NULL` for time-based work |
+| `quantity` | Number of pieces of a fixed-price entry |
+| `billing_status`, `invoice_id` | Maintained by the invoice functions |
+
+RLS: `user_id = auth.uid()`. The exact constraints are in `supabase/migrations/20261224_add_activities.sql`.
 
 #### settings
 ```sql
@@ -328,6 +343,7 @@ class EntryService extends BaseService<'entries'> {
   getToday(): Promise<Entry[]>
   getThisWeek(): Promise<Entry[]>
   getThisMonth(): Promise<Entry[]>
+  createMany(entries: EntryInsert[]): Promise<Entry[]>  // One upsert by id: all or nothing
 }
 ```
 
@@ -521,7 +537,7 @@ interface InvoiceStats {
    └── Calls create_linked_invoice RPC, which atomically:
        ├── Validates ownership and locks all unbilled entries
        ├── Allocates next user/year invoice number
-       ├── Creates header and rate-correct items (entry/phase/project/day)
+       ├── Creates header and rate-correct items (entry/phase/project/day/activity)
        ├── Derives subtotal from stored item amounts
        └── Updates entry billing_status and invoice_id
 
@@ -536,6 +552,12 @@ The reports page filters time entries, initializes all visible rows as selected,
 `reportExport.ts` is the pure boundary for export preparation. It validates that at least one entry and column are selected, keeps the database query order, calculates totals from the selected rows, and returns columns in the canonical PDF order. `ReportPdf` renders the resulting data client-side through `@react-pdf/renderer`.
 
 Available PDF columns are date, client, project, phase, time range, description, duration, hourly rate, and amount. The total duration is shown only when the duration column is present, and the financial total is shown only when the amount column is present.
+
+---
+
+## Database Tests
+
+`npm run test:sql` needs Docker. It starts one disposable PostgreSQL 17 container with its data in memory, applies the migrations and runs the files in `tests/sql/` in parallel, each on its own copy of the database. It also compares stored rows before and after the activity migration, and the invoices issued for old entries.
 
 ---
 
@@ -645,7 +667,8 @@ const SETTINGS_KEY = 'settings'
 
 | Mutation | Invalidates |
 |----------|-------------|
-| createEntry | `['entries']` |
+| createEntry, createEntries | `['entries']` |
+| create/update/deleteActivity | `['activities']` |
 | updateEntry | `['entries']` |
 | deleteEntry | `['entries']` |
 | createClient | `['clients']` |
@@ -681,7 +704,10 @@ const SETTINGS_KEY = 'settings'
 
 | Component | Purpose | Key Props |
 |-----------|---------|-----------|
-| `QuickAddForm` | Create new entry | `onSuccess` |
+| `EntryComposer` | Create one or more entries for one client and day | `onSubmit` (must reject on failure) |
+| `EntryLineRow` | One line: text, time or pieces, price and its source | `line`, `rates`, `onChange` |
+| `ActivityPicker` | Most used activities and catalogue search | `activities`, `onPick`, `onCustom` |
+| `ActivityForm` | Create/edit a price list activity | `activity?`, `onSubmit`, `onCancel` |
 | `EditEntryDialog` | Edit existing entry | `entry`, `open`, `onSubmit` |
 | `ClientForm` | Create/edit client | `client?`, `onSubmit`, `onCancel` |
 | `PhaseForm` | Create/edit phase | `phase?`, `clientId`, `onSubmit` |
@@ -718,8 +744,8 @@ const SETTINGS_KEY = 'settings'
 
 ```
 ┌──────────────┐     ┌─────────────────┐     ┌──────────────┐
-│ QuickAddForm │ ──→ │ useEntries()    │ ──→ │ EntryService │
-│              │     │ createEntry     │     │ .create()    │
+│EntryComposer │ ──→ │ useEntries()    │ ──→ │ EntryService │
+│              │     │ createEntries   │     │ .createMany()│
 └──────────────┘     │ .mutateAsync()  │     └──────────────┘
        │             └─────────────────┘            │
        │                     │                      ↓
@@ -741,6 +767,17 @@ const SETTINGS_KEY = 'settings'
 │              │     │ with new entry  │
 └──────────────┘     └─────────────────┘
 ```
+
+All lines are saved by one request, so either every line is stored or none. The line's id becomes the entry's id, so repeating a request whose response was lost cannot create duplicates. After a failure the form keeps the lines, and `entryDraft.ts` keeps them in the tab's `sessionStorage` for the same account, because an expired session removes the whole form. Saving or signing out clears the draft.
+
+### Pricing an Entry
+
+`features/time-tracking/lib/activityPricing.ts` decides the price and the form shows where it came from.
+
+1. **Fixed-price activity:** price per piece × number of pieces. Time is optional and does not affect the amount.
+2. **Everything else:** time × rate. The first rate that is set wins: manual → project → phase → client → activity → default from settings. A rate of 0 on a project, phase or client means "not set"; a manual 0 is a valid price.
+
+**The past never changes.** The price is copied into the entry when it is saved. Later changes to the price list, client or settings affect only new entries. Archiving an activity hides it from selection and keeps its entries.
 
 ### Creating Invoice from Entries
 
@@ -883,7 +920,7 @@ const queryClient = new QueryClient({
 ### Calculations (`lib/utils/calculations.ts`)
 ```typescript
 calculateStats(entries: Entry[]): { totalHours, totalMinutes, totalAmount, entryCount }
-determineHourlyRate(entryRate?, phaseRate?, clientRate?, defaultRate): number
+getEntryAmount(entry): number                // Fixed price, or exact-minute time × rate
 ```
 
 ### Time/Date (`lib/utils/time.ts`)
@@ -921,6 +958,7 @@ determineTimelineGrouping(dateRange): 'day' | 'week' | 'month'
 - `/entries` - All entries with filters
 - `/clients` - Clients list
 - `/clients/[id]` - Client detail with phases
+- `/pricing` - Price list of activities
 - `/invoices` - Invoices list with filters
 - `/invoices/[id]` - Invoice detail
 - `/reports` - Reports page
@@ -1028,6 +1066,18 @@ determineTimelineGrouping(dateRange): 'day' | 'week' | 'month'
 #### 17. Standalone invoices do not appear in dashboard income
 **Cause:** Dashboard cards and financial charts used only time entries, so standalone invoices had no source record in their calculations.
 **Solution:** `useDashboardInvoices` loads paginated standalone financial fields under `['invoices', 'dashboard']`; all invoice mutations invalidate that key through the existing `['invoices']` prefix. `getDashboardFinancialRecords` combines entry value and non-cancelled standalone invoice `subtotal` by `issue_date`. Drafts are included in unbilled value, paid invoices in paid value, and all other active statuses in billed value. Linked invoices are excluded to prevent double counting. Summary cards, billing status, top clients, monthly revenue and archive amounts include this data; invoice-only years appear in the dashboard selector/archive. Hours, entry counts, filtered entry-list totals and hourly-rate statistics remain based on time entries. Invoice and archive query failures show an error and suppress incomplete financial amounts. The current weekly summary includes preceding December entries and standalone invoices when the first January week crosses a year boundary; annual charts remain scoped to the selected year. No database migration is needed.
+
+#### 18. Saving an entry fails with an unknown `activity_id` or `fixed_price` column
+
+**Cause:** The application was deployed before the database change.
+
+**Solution:** Apply `supabase/migrations/20261224_add_activities.sql` first, then deploy. The previous application version keeps working on the migrated database until the first catalogue entry is saved (see `docs/BACKUPS.md`).
+
+#### 19. A Tailwind class has no effect in `features/`
+
+**Cause:** `content` in `tailwind.config.ts` covers `pages`, `components` and `app` only. A class used solely in `features/` is not generated.
+
+**Solution:** Use a class that already appears in the generated CSS, or an inline style. Adding `features/` to `content` also changes the look of existing screens, so check those first.
 
 ### Debug Techniques
 

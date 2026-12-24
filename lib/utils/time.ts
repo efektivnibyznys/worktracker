@@ -14,6 +14,20 @@ export function formatTime(minutes: number): string {
   return `${hours} h ${mins} min`
 }
 
+/** Duration of an entry; fixed-price work may have no measured time. */
+export function formatEntryDuration(minutes: number): string {
+  return minutes === 0 ? '—' : formatTime(minutes)
+}
+
+/** "09:00:00" to "09:00" */
+export function shortTime(value: string | null): string | null {
+  return value?.slice(0, 5) ?? null
+}
+
+export function formatTimeRange(start: string | null, end: string | null, separator = ' - '): string {
+  return start && end ? `${start}${separator}${end}` : '—'
+}
+
 /**
  * Calculate duration in minutes from start and end time
  * @param startTime Time in format "HH:mm"

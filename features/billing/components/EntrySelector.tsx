@@ -5,8 +5,9 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formatDate } from '@/lib/utils/date'
-import { formatTime } from '@/lib/utils/time'
+import { formatEntryDuration, formatTime, formatTimeRange } from '@/lib/utils/time'
 import { formatCurrency } from '@/lib/utils/currency'
+import { getEntryAmount } from '@/lib/utils/calculations'
 import type { EntryWithRelations } from '@/features/time-tracking/types/entry.types'
 
 interface EntrySelectorProps {
@@ -36,10 +37,7 @@ export function EntrySelector({
   const stats = useMemo(() => {
     const selected = entries.filter(e => selectedSet.has(e.id))
     const totalMinutes = selected.reduce((sum, e) => sum + e.duration_minutes, 0)
-    const totalAmount = selected.reduce((sum, e) => {
-      const hours = e.duration_minutes / 60
-      return sum + (hours * e.hourly_rate)
-    }, 0)
+    const totalAmount = selected.reduce((sum, e) => sum + getEntryAmount(e), 0)
     return {
       count: selected.length,
       totalMinutes,
@@ -99,7 +97,7 @@ export function EntrySelector({
       <div className="space-y-2 max-h-[400px] overflow-y-auto">
         {entries.map((entry) => {
           const isSelected = selectedSet.has(entry.id)
-          const amount = (entry.duration_minutes / 60) * entry.hourly_rate
+          const amount = getEntryAmount(entry)
 
           return (
             <div
@@ -137,14 +135,14 @@ export function EntrySelector({
                 </p>
                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 mt-1">
                   <span>{formatDate(entry.date)}</span>
-                  <span>{entry.start_time} - {entry.end_time}</span>
+                  {entry.start_time && <span>{formatTimeRange(entry.start_time, entry.end_time)}</span>}
                 </div>
               </div>
 
               <div className="text-right shrink-0">
                 <div className="font-semibold">{formatCurrency(amount)}</div>
                 <div className="text-sm text-gray-600">
-                  {formatTime(entry.duration_minutes)}
+                  {formatEntryDuration(entry.duration_minutes)}
                 </div>
               </div>
             </div>

@@ -10,6 +10,7 @@ CREATE TABLE storage.buckets (
   allowed_mime_types text[]
 );
 CREATE TABLE storage.objects (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
   bucket_id text NOT NULL REFERENCES storage.buckets(id),
   name text NOT NULL,
   PRIMARY KEY (bucket_id, name)

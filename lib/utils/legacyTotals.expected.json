@@ -1,0 +1,560 @@
+{
+  "stats": {
+    "hours": 3,
+    "minutes": 5,
+    "totalMinutes": 185,
+    "amount": 2406.3875,
+    "count": 3
+  },
+  "dashboard": {
+    "totalMinutes": 185,
+    "amount": 2406.3875,
+    "count": 3,
+    "invoiceCount": 0
+  },
+  "report": {
+    "count": 3,
+    "totalMinutes": 185,
+    "amount": 2406.3875
+  },
+  "customInvoice": 2406.39,
+  "timeline": [
+    [
+      {
+        "date": "1.3.",
+        "dateKey": "2026-03-01",
+        "hours": 0,
+        "amount": 0,
+        "count": 0
+      },
+      {
+        "date": "2.3.",
+        "dateKey": "2026-03-02",
+        "hours": 2.65,
+        "amount": 2253,
+        "count": 1
+      },
+      {
+        "date": "3.3.",
+        "dateKey": "2026-03-03",
+        "hours": 0.02,
+        "amount": 15,
+        "count": 1
+      },
+      {
+        "date": "4.3.",
+        "dateKey": "2026-03-04",
+        "hours": 0,
+        "amount": 0,
+        "count": 0
+      },
+      {
+        "date": "5.3.",
+        "dateKey": "2026-03-05",
+        "hours": 0,
+        "amount": 0,
+        "count": 0
+      },
+      {
+        "date": "6.3.",
+        "dateKey": "2026-03-06",
+        "hours": 0,
+        "amount": 0,
+        "count": 0
+      },
+      {
+        "date": "7.3.",
+        "dateKey": "2026-03-07",
+        "hours": 0,
+        "amount": 0,
+        "count": 0
+      },
+      {
+        "date": "8.3.",
+        "dateKey": "2026-03-08",
+        "hours": 0,
+        "amount": 0,
+        "count": 0
+      }
+    ],
+    [
+      {
+        "date": "23.2. - 1.3.",
+        "dateKey": "2026-02-23",
+        "hours": 0,
+        "amount": 0,
+        "count": 0
+      },
+      {
+        "date": "2.3. - 8.3.",
+        "dateKey": "2026-03-02",
+        "hours": 2.67,
+        "amount": 2268,
+        "count": 2
+      }
+    ],
+    [
+      {
+        "date": "březen 2026",
+        "dateKey": "2026-03",
+        "hours": 2.67,
+        "amount": 2268,
+        "count": 2
+      }
+    ]
+  ],
+  "distribution": [
+    [
+      {
+        "id": "client-1",
+        "name": "client-1",
+        "value": 2.67,
+        "amount": 2268,
+        "count": 2,
+        "percentage": 86,
+        "color": "#3b82f6"
+      },
+      {
+        "id": "client-2",
+        "name": "client-2",
+        "value": 0.42,
+        "amount": 139,
+        "count": 1,
+        "percentage": 14,
+        "color": "#10b981"
+      }
+    ],
+    [
+      {
+        "id": "phase-1",
+        "name": "phase-1",
+        "value": 2.67,
+        "amount": 2268,
+        "count": 2,
+        "percentage": 86,
+        "color": "#3b82f6"
+      },
+      {
+        "id": "no-phase",
+        "name": "no-phase",
+        "value": 0.42,
+        "amount": 139,
+        "count": 1,
+        "percentage": 14,
+        "color": "#10b981"
+      }
+    ]
+  ],
+  "billing": [
+    {
+      "status": "paid",
+      "label": "Zaplaceno",
+      "amount": 139,
+      "hours": 0.42,
+      "count": 1,
+      "invoiceCount": 0,
+      "color": "#10b981"
+    },
+    {
+      "status": "billed",
+      "label": "Fakturováno",
+      "amount": 15,
+      "hours": 0.02,
+      "count": 1,
+      "invoiceCount": 0,
+      "color": "#f59e0b"
+    },
+    {
+      "status": "unbilled",
+      "label": "Nefakturováno",
+      "amount": 2253,
+      "hours": 2.65,
+      "count": 1,
+      "invoiceCount": 0,
+      "color": "#ef4444"
+    }
+  ],
+  "monthlyHours": [
+    {
+      "month": "led",
+      "monthKey": "2026-01",
+      "hours": 0,
+      "count": 0
+    },
+    {
+      "month": "úno",
+      "monthKey": "2026-02",
+      "hours": 0,
+      "count": 0
+    },
+    {
+      "month": "bře",
+      "monthKey": "2026-03",
+      "hours": 2.67,
+      "count": 2
+    },
+    {
+      "month": "dub",
+      "monthKey": "2026-04",
+      "hours": 0,
+      "count": 0
+    },
+    {
+      "month": "kvě",
+      "monthKey": "2026-05",
+      "hours": 0,
+      "count": 0
+    },
+    {
+      "month": "čvn",
+      "monthKey": "2026-06",
+      "hours": 0,
+      "count": 0
+    },
+    {
+      "month": "čvc",
+      "monthKey": "2026-07",
+      "hours": 0,
+      "count": 0
+    },
+    {
+      "month": "srp",
+      "monthKey": "2026-08",
+      "hours": 0,
+      "count": 0
+    },
+    {
+      "month": "zář",
+      "monthKey": "2026-09",
+      "hours": 0,
+      "count": 0
+    },
+    {
+      "month": "říj",
+      "monthKey": "2026-10",
+      "hours": 0.42,
+      "count": 1
+    },
+    {
+      "month": "lis",
+      "monthKey": "2026-11",
+      "hours": 0,
+      "count": 0
+    },
+    {
+      "month": "pro",
+      "monthKey": "2026-12",
+      "hours": 0,
+      "count": 0
+    }
+  ],
+  "topClients": [
+    {
+      "id": "client-1",
+      "name": "První",
+      "hours": 2.67,
+      "amount": 2268,
+      "count": 2,
+      "invoiceCount": 0,
+      "color": "#3b82f6"
+    },
+    {
+      "id": "client-2",
+      "name": "Druhý",
+      "hours": 0.42,
+      "amount": 139,
+      "count": 1,
+      "invoiceCount": 0,
+      "color": "#10b981"
+    }
+  ],
+  "monthlyRevenue": {
+    "data": [
+      {
+        "month": "led",
+        "monthKey": "2026-01",
+        "client-1": 0,
+        "client-2": 0
+      },
+      {
+        "month": "úno",
+        "monthKey": "2026-02",
+        "client-1": 0,
+        "client-2": 0
+      },
+      {
+        "month": "bře",
+        "monthKey": "2026-03",
+        "client-1": 2268,
+        "client-2": 0
+      },
+      {
+        "month": "dub",
+        "monthKey": "2026-04",
+        "client-1": 0,
+        "client-2": 0
+      },
+      {
+        "month": "kvě",
+        "monthKey": "2026-05",
+        "client-1": 0,
+        "client-2": 0
+      },
+      {
+        "month": "čvn",
+        "monthKey": "2026-06",
+        "client-1": 0,
+        "client-2": 0
+      },
+      {
+        "month": "čvc",
+        "monthKey": "2026-07",
+        "client-1": 0,
+        "client-2": 0
+      },
+      {
+        "month": "srp",
+        "monthKey": "2026-08",
+        "client-1": 0,
+        "client-2": 0
+      },
+      {
+        "month": "zář",
+        "monthKey": "2026-09",
+        "client-1": 0,
+        "client-2": 0
+      },
+      {
+        "month": "říj",
+        "monthKey": "2026-10",
+        "client-1": 0,
+        "client-2": 139
+      },
+      {
+        "month": "lis",
+        "monthKey": "2026-11",
+        "client-1": 0,
+        "client-2": 0
+      },
+      {
+        "month": "pro",
+        "monthKey": "2026-12",
+        "client-1": 0,
+        "client-2": 0
+      }
+    ],
+    "clientKeys": [
+      {
+        "id": "client-1",
+        "name": "První",
+        "color": "#3b82f6"
+      },
+      {
+        "id": "client-2",
+        "name": "Druhý",
+        "color": "#10b981"
+      }
+    ]
+  },
+  "weekly": [
+    {
+      "day": "Po",
+      "dayIndex": 0,
+      "hours": 2.65,
+      "count": 1
+    },
+    {
+      "day": "Út",
+      "dayIndex": 1,
+      "hours": 0.02,
+      "count": 1
+    },
+    {
+      "day": "St",
+      "dayIndex": 2,
+      "hours": 0.42,
+      "count": 1
+    },
+    {
+      "day": "Čt",
+      "dayIndex": 3,
+      "hours": 0,
+      "count": 0
+    },
+    {
+      "day": "Pá",
+      "dayIndex": 4,
+      "hours": 0,
+      "count": 0
+    },
+    {
+      "day": "So",
+      "dayIndex": 5,
+      "hours": 0,
+      "count": 0
+    },
+    {
+      "day": "Ne",
+      "dayIndex": 6,
+      "hours": 0,
+      "count": 0
+    }
+  ],
+  "averageRate": {
+    "data": [
+      {
+        "month": "led",
+        "monthKey": "2026-01",
+        "averageRate": 0,
+        "totalHours": 0,
+        "count": 0
+      },
+      {
+        "month": "úno",
+        "monthKey": "2026-02",
+        "averageRate": 0,
+        "totalHours": 0,
+        "count": 0
+      },
+      {
+        "month": "bře",
+        "monthKey": "2026-03",
+        "averageRate": 850,
+        "totalHours": 2.67,
+        "count": 2
+      },
+      {
+        "month": "dub",
+        "monthKey": "2026-04",
+        "averageRate": 0,
+        "totalHours": 0,
+        "count": 0
+      },
+      {
+        "month": "kvě",
+        "monthKey": "2026-05",
+        "averageRate": 0,
+        "totalHours": 0,
+        "count": 0
+      },
+      {
+        "month": "čvn",
+        "monthKey": "2026-06",
+        "averageRate": 0,
+        "totalHours": 0,
+        "count": 0
+      },
+      {
+        "month": "čvc",
+        "monthKey": "2026-07",
+        "averageRate": 0,
+        "totalHours": 0,
+        "count": 0
+      },
+      {
+        "month": "srp",
+        "monthKey": "2026-08",
+        "averageRate": 0,
+        "totalHours": 0,
+        "count": 0
+      },
+      {
+        "month": "zář",
+        "monthKey": "2026-09",
+        "averageRate": 0,
+        "totalHours": 0,
+        "count": 0
+      },
+      {
+        "month": "říj",
+        "monthKey": "2026-10",
+        "averageRate": 333,
+        "totalHours": 0.42,
+        "count": 1
+      },
+      {
+        "month": "lis",
+        "monthKey": "2026-11",
+        "averageRate": 0,
+        "totalHours": 0,
+        "count": 0
+      },
+      {
+        "month": "pro",
+        "monthKey": "2026-12",
+        "averageRate": 0,
+        "totalHours": 0,
+        "count": 0
+      }
+    ],
+    "defaultRate": 850
+  },
+  "client": {
+    "id": "client-1",
+    "name": "První",
+    "totalHours": 2.6666666666666665,
+    "totalAmount": 2267.5,
+    "entriesCount": 2,
+    "phasesCount": 1
+  },
+  "clients": [
+    {
+      "id": "client-1",
+      "name": "První",
+      "totalHours": 2.6666666666666665,
+      "totalAmount": 2267.5,
+      "entriesCount": 2,
+      "phasesCount": 1
+    },
+    {
+      "id": "client-2",
+      "name": "Druhý",
+      "totalHours": 0.4166666666666667,
+      "totalAmount": 138.8875,
+      "entriesCount": 1,
+      "phasesCount": 0
+    }
+  ],
+  "phase": {
+    "id": "phase-1",
+    "client_id": "client-1",
+    "name": "Realizace",
+    "totalHours": 2.6666666666666665,
+    "totalAmount": 2267.5,
+    "entriesCount": 2
+  },
+  "phases": [
+    {
+      "id": "phase-1",
+      "client_id": "client-1",
+      "name": "Realizace",
+      "totalHours": 2.6666666666666665,
+      "totalAmount": 2267.5,
+      "entriesCount": 2
+    }
+  ],
+  "project": {
+    "id": "project-1",
+    "client_id": "client-1",
+    "name": "Web",
+    "totalHours": 2.6666666666666665,
+    "totalAmount": 2267.5,
+    "entriesCount": 2
+  },
+  "projects": [
+    {
+      "id": "project-1",
+      "client_id": "client-1",
+      "name": "Web",
+      "totalHours": 2.6666666666666665,
+      "totalAmount": 2267.5,
+      "entriesCount": 2
+    }
+  ],
+  "archive": {
+    "year": 2026,
+    "totalMinutes": 185,
+    "totalAmount": 2406.3875,
+    "entryCount": 3
+  }
+}

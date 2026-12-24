@@ -1,8 +1,11 @@
+import { getEntryAmount, type PricedEntry } from '@/lib/utils/calculations'
+
 export const REPORT_COLUMNS = [
   { id: 'date', label: 'Datum', width: 1.15, align: 'left' },
   { id: 'client', label: 'Klient', width: 1.35, align: 'left' },
   { id: 'project', label: 'Projekt', width: 1.35, align: 'left' },
   { id: 'phase', label: 'Fáze', width: 1.25, align: 'left' },
+  { id: 'activity', label: 'Činnost', width: 1.35, align: 'left' },
   { id: 'timeRange', label: 'Čas', width: 1.15, align: 'left' },
   { id: 'description', label: 'Popis', width: 2.5, align: 'left' },
   { id: 'duration', label: 'Délka', width: 1, align: 'right' },
@@ -22,10 +25,8 @@ export const DEFAULT_REPORT_COLUMN_IDS: ReportColumnId[] = [
   'amount',
 ]
 
-interface ReportEntryLike {
+interface ReportEntryLike extends PricedEntry {
   id: string
-  duration_minutes: number
-  hourly_rate: number
 }
 
 export interface ReportExportStats {
@@ -60,7 +61,7 @@ export function createReportExport<T extends ReportEntryLike>(
     (result, entry) => ({
       count: result.count + 1,
       totalMinutes: result.totalMinutes + entry.duration_minutes,
-      amount: result.amount + (entry.duration_minutes / 60) * entry.hourly_rate,
+      amount: result.amount + getEntryAmount(entry),
     }),
     { count: 0, totalMinutes: 0, amount: 0 },
   )

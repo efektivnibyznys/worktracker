@@ -168,7 +168,8 @@ export class InvoiceService extends BaseService<'invoices'> {
       `)
       .eq('billing_status', 'unbilled')
       .order('date', { ascending: false })
-      .order('start_time', { ascending: false })
+      .order('start_time', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false })
 
     if (clientId) {
       query = query.eq('client_id', clientId)

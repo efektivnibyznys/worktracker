@@ -20,11 +20,12 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { formatCurrency } from '@/lib/utils/currency'
+import { formatEntryRate, getEntryAmount } from '@/lib/utils/calculations'
 import { formatDate } from '@/lib/utils/date'
-import { formatTime } from '@/lib/utils/time'
-import { EntryFilters, EntryWithRelations, BillingStatus } from '@/features/time-tracking/types/entry.types'
+import { formatEntryDuration, formatTime, formatTimeRange } from '@/lib/utils/time'
+import { EntryFilters, EntryInsert, EntryWithRelations, BillingStatus } from '@/features/time-tracking/types/entry.types'
 import { usePageMetadata } from '@/lib/hooks/usePageMetadata'
-import { EditEntryDialog, EditEntrySubmitData } from '@/features/time-tracking/components/EditEntryDialog'
+import { EditEntryDialog } from '@/features/time-tracking/components/EditEntryDialog'
 import { BillingStatusBadge, CreateInvoiceDialog } from '@/features/billing/components'
 import { useEntrySelection } from '@/features/billing/hooks/useEntrySelection'
 import { YearSelector } from '@/features/time-tracking/components/YearSelector'
@@ -110,23 +111,13 @@ export default function EntriesPage() {
     setIsEditDialogOpen(true)
   }, [])
 
-  const handleEditSubmit = useCallback(async (data: EditEntrySubmitData) => {
+  const handleEditSubmit = useCallback(async (data: EntryInsert) => {
     if (!editingEntry) return
 
     try {
       await updateEntry.mutateAsync({
         id: editingEntry.id,
-        data: {
-          client_id: data.client_id,
-          phase_id: data.phase_id,
-          project_id: data.project_id,
-          date: data.date,
-          start_time: data.start_time,
-          end_time: data.end_time,
-          duration_minutes: data.duration_minutes,
-          description: data.description,
-          hourly_rate: data.hourly_rate,
-        }
+        data,
       })
       toast.success('Záznam byl úspěšně upraven')
       setIsEditDialogOpen(false)
@@ -201,20 +192,14 @@ export default function EntriesPage() {
     [entries]
   )
   const totalAmount = useMemo(
-    () => entries.reduce((sum, e) => {
-      const hours = e.duration_minutes / 60
-      return sum + (hours * e.hourly_rate)
-    }, 0),
+    () => entries.reduce((sum, e) => sum + getEntryAmount(e), 0),
     [entries]
   )
 
   // Calculate selected totals
   const selectedTotals = useMemo(() => {
     const minutes = selectedEntries.reduce((sum, e) => sum + e.duration_minutes, 0)
-    const amount = selectedEntries.reduce((sum, e) => {
-      const hours = e.duration_minutes / 60
-      return sum + (hours * e.hourly_rate)
-    }, 0)
+    const amount = selectedEntries.reduce((sum, e) => sum + getEntryAmount(e), 0)
     return { minutes, amount }
   }, [selectedEntries])
 
@@ -453,21 +438,24 @@ export default function EntriesPage() {
                           {entry.project && (
                             <Badge variant="outline">{entry.project.name}</Badge>
                           )}
+                          {entry.activity && (
+                            <Badge variant="outline">{entry.activity.name}</Badge>
+                          )}
                           <BillingStatusBadge status={entry.billing_status} />
                         </div>
                         <p className="text-gray-700 mb-3">{entry.description}</p>
                         <div className="flex flex-wrap gap-4 text-sm text-gray-600">
                           <span>{formatDate(entry.date)}</span>
-                          <span>{entry.start_time} - {entry.end_time}</span>
-                          <span>{formatTime(entry.duration_minutes)}</span>
-                          <span>{formatCurrency(entry.hourly_rate)}/h</span>
+                          {entry.start_time && <span>{formatTimeRange(entry.start_time, entry.end_time)}</span>}
+                          {entry.duration_minutes > 0 && <span>{formatEntryDuration(entry.duration_minutes)}</span>}
+                          <span>{formatEntryRate(entry)}</span>
                         </div>
                       </div>
                     </div>
 
                     <div className="flex flex-col items-end gap-2">
                       <div className="text-3xl font-bold">
-                        {formatCurrency((entry.duration_minutes / 60) * entry.hourly_rate)}
+                        {formatCurrency(getEntryAmount(entry))}
                       </div>
                       <div className="flex gap-2">
                         <Button
