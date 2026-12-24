@@ -11,7 +11,8 @@
     "start": "next start",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
-    "test": "node --import tsx --test components/providers/*.test.mjs features/billing/lib/*.test.mjs features/reports/lib/*.test.mjs features/reports/components/*.test.tsx scripts/*.test.mjs"
+    "test": "node --import tsx --test components/providers/*.test.mjs features/billing/lib/*.test.mjs features/reports/lib/*.test.mjs features/reports/components/*.test.tsx scripts/*.test.mjs",
+    "test:sql": "bash scripts/test-sql.sh"
   },
   "dependencies": {
     "@fontsource/roboto": "^5.0.8",
