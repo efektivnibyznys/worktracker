@@ -62,7 +62,7 @@ export function Header() {
     <>
       <header className={`fixed top-0 left-0 right-0 bg-white z-50 transition-shadow duration-200 ${isScrolled ? 'shadow-md' : ''} border-b border-border`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
+        <div className="flex justify-between gap-6 h-16">
           {/* Logo */}
           <div className="flex items-center">
             <Link href="/" className="flex-shrink-0 flex items-center gap-2">
@@ -76,7 +76,7 @@ export function Header() {
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
+          <nav className="hidden lg:flex shrink-0 items-center space-x-5">
             {navigation.map((item) => {
               const isActive = pathname === item.href ||
                 (item.href !== '/' && pathname.startsWith(item.href))
@@ -99,15 +99,15 @@ export function Header() {
           </nav>
 
           {/* Desktop User Info & Sign Out */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden lg:flex min-w-0 items-center gap-4">
             {user && (
               <>
-                <span className="text-sm text-muted-foreground">
+                <span className="hidden xl:block truncate text-sm text-muted-foreground">
                   {user.email}
                 </span>
                 <button
                   onClick={handleSignOut}
-                  className="rounded-none font-semibold px-6 py-3 border-2 border-black hover:bg-gray-100 text-black transition duration-200"
+                  className="shrink-0 whitespace-nowrap rounded-none font-semibold px-4 py-2 border-2 border-black hover:bg-gray-100 text-black transition duration-200"
                 >
                   Odhlásit se
                 </button>
@@ -116,7 +116,7 @@ export function Header() {
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center">
+          <div className="lg:hidden flex items-center">
             <button
               type="button"
               onClick={toggleMobileMenu}
@@ -137,13 +137,13 @@ export function Header() {
       {/* Overlay background */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-40 backdrop-blur-sm z-40 md:hidden"
+          className="fixed inset-0 bg-black bg-opacity-40 backdrop-blur-sm z-40 lg:hidden"
           onClick={closeMobileMenu}
         />
       )}
 
       {/* Mobile Menu */}
-      <div className={`fixed top-16 left-0 right-0 md:hidden bg-white shadow-lg z-50 ${mobileMenuOpen ? 'block' : 'hidden'}`}>
+      <div className={`fixed top-16 left-0 right-0 lg:hidden bg-white shadow-lg z-50 ${mobileMenuOpen ? 'block' : 'hidden'}`}>
         <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
           {navigation.map((item) => {
             const isActive = pathname === item.href ||

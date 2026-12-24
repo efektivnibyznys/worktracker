@@ -11,7 +11,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-docker run --rm --detach --name "$container" -e POSTGRES_PASSWORD=test-only postgres:17 >/dev/null
+# The data directory lives in memory, so no volume is left behind.
+docker run --rm --detach --name "$container" --tmpfs /var/lib/postgresql/data -e POSTGRES_PASSWORD=test-only postgres:17 >/dev/null
 for _ in $(seq 1 60); do
   docker exec "$container" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1 && break
   sleep 0.5

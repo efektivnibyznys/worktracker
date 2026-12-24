@@ -8,6 +8,10 @@ Do not change the production schema until a fresh database **and** Storage backu
 
 Record counts of `clients`, `phases`, `projects`, `entries`, `settings`, `invoices`, `invoice_items`, and logo objects before and after deployment. Check for duplicate `(user_id, invoice_number)` pairs before applying `20260928_secure_invoices.sql`; if any exist, the migration aborts as one transaction and leaves existing invoices untouched. Apply both SQL migrations together with the application release, then confirm historical invoices and logos can still be opened. The local preservation test in `tests/sql/migration_preservation_before.sql` and `migration_preservation_after.sql` verifies that the migrations leave preexisting business and logo metadata rows unchanged on PostgreSQL 17.
 
+## Activity catalogue migration
+
+Before applying `20261224_add_activities.sql` to production, run the backup workflow manually from a branch that contains the migration. The rehearsal applies it to the restored snapshot and compares every existing row. Apply the migration first and deploy the application afterwards: the old application works with the new schema, the new application does not work with the old one.
+
 ## Schedule and setup
 
 - Daily at 02:17 UTC; manual runs are available from GitHub Actions.

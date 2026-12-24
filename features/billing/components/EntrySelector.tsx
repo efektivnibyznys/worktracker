@@ -135,7 +135,7 @@ export function EntrySelector({
                 </p>
                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 mt-1">
                   <span>{formatDate(entry.date)}</span>
-                  <span>{formatTimeRange(entry.start_time, entry.end_time)}</span>
+                  {entry.start_time && <span>{formatTimeRange(entry.start_time, entry.end_time)}</span>}
                 </div>
               </div>
 

@@ -24,11 +24,12 @@ function ActivityButton({ activity, onPick }: { activity: Activity; onPick: (act
       type="button"
       variant="outline"
       size="sm"
-      className="h-auto whitespace-normal py-2 text-left"
+      className="py-2 text-left"
+      style={{ height: 'auto', whiteSpace: 'normal' }}
       onClick={() => onPick(activity)}
     >
       <span>{activity.name}</span>
-      <span className="font-normal text-gray-600">
+      <span className="font-medium text-gray-600">
         {formatCurrency(activity.price)}{activity.pricing_type === 'hourly' && '/h'}
       </span>
     </Button>
@@ -83,7 +84,7 @@ export function ActivityPicker({ activities, entries, clientId, onPick, onCustom
               className="mt-1 bg-white"
             />
           </div>
-          <div className="flex max-h-64 flex-wrap gap-2 overflow-y-auto">
+          <div className="flex flex-wrap gap-2 overflow-y-auto" style={{ maxHeight: 256 }}>
             {found.map(activity => <ActivityButton key={activity.id} activity={activity} onPick={onPick} />)}
             {found.length === 0 && <p className="text-sm text-gray-600">Nic neodpovídá hledání.</p>}
           </div>

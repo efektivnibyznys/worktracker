@@ -99,7 +99,7 @@ export function ActivityForm({ activity, categories, onSubmit, onCancel, isLoadi
         </datalist>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2">
         <div>
           <Label htmlFor="activity-pricing-type">Způsob ceny</Label>
           <Select
@@ -146,7 +146,7 @@ export function ActivityForm({ activity, categories, onSubmit, onCancel, isLoadi
 
       {activity && <p className="text-sm text-gray-600">Změna platí jen pro nové záznamy.</p>}
 
-      <div className="flex gap-3 justify-end pt-4">
+      <div className="flex gap-3 sm:justify-end pt-4">
         <Button type="button" variant="outline" onClick={onCancel} disabled={isLoading}>
           Zrušit
         </Button>

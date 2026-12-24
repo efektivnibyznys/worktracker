@@ -482,8 +482,8 @@ export default function DashboardPage() {
                           <p className="text-gray-700 mb-2">{entry.description}</p>
                           <div className="flex flex-wrap gap-4 text-sm text-gray-600">
                             <span>📅 {formatDate(entry.date)}</span>
-                            <span>🕐 {formatTimeRange(entry.start_time, entry.end_time)}</span>
-                            <span>⏱️ {formatEntryDuration(entry.duration_minutes)}</span>
+                            {entry.start_time && <span>🕐 {formatTimeRange(entry.start_time, entry.end_time)}</span>}
+                            {entry.duration_minutes > 0 && <span>⏱️ {formatEntryDuration(entry.duration_minutes)}</span>}
                             <span>💰 {formatEntryRate(entry)}</span>
                           </div>
                         </div>

@@ -98,7 +98,7 @@ export function ReportEntrySelector({
                 </div>
                 <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-gray-600">
                   <span>{formatDate(entry.date)}</span>
-                  <span>{formatTimeRange(shortTime(entry.start_time), shortTime(entry.end_time), '–')}</span>
+                  {entry.start_time && <span>{formatTimeRange(shortTime(entry.start_time), shortTime(entry.end_time), '–')}</span>}
                   {entry.project && <span>Projekt: {entry.project.name}</span>}
                   {entry.phase && <span>Fáze: {entry.phase.name}</span>}
                 </div>

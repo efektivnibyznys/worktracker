@@ -37,6 +37,8 @@ export function EntryComposer({ onSubmit }: EntryComposerProps) {
   const [date, setDate] = useState(getTodayDate)
   const [lines, setLines] = useState<EntryLine[]>([])
   const [isSaving, setIsSaving] = useState(false)
+  // State disables the form on the next render; the ref stops a second click before that.
+  const isSubmitting = useRef(false)
   const nextKey = useRef(0)
 
   const { clients, projects, phases, projectId, phaseId, rates, ratesReady, ratesError } =
@@ -51,9 +53,11 @@ export function EntryComposer({ onSubmit }: EntryComposerProps) {
   const addLine = (line: EntryLine) => setLines(current => [...current, line])
 
   const handleSave = async () => {
-    if (blocker || isSaving || !user) return
+    if (blocker || isSubmitting.current || !user) return
+    isSubmitting.current = true
     setIsSaving(true)
     setLines(await saveLines(lines, { userId: user.id, clientId, projectId, phaseId, date, rates }, onSubmit))
+    isSubmitting.current = false
     setIsSaving(false)
   }
 

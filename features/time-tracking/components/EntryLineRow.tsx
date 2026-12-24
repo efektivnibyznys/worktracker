@@ -89,7 +89,7 @@ export function EntryLineRow({ line, rates, showAgreedRateNotice, onChange, onRe
                 className="mt-1"
               />
             </div>
-            <div className="flex gap-1" role="group" aria-label="Rychlá volba času">
+            <div className="flex gap-2" role="group" aria-label="Rychlá volba času">
               {QUICK_MINUTES.map(value => (
                 <Button
                   key={value}
@@ -177,7 +177,7 @@ export function EntryLineRow({ line, rates, showAgreedRateNotice, onChange, onRe
                 className="mt-1"
               />
             </div>
-            <span className="pb-2 text-sm text-gray-600">{RATE_LABELS[source]}</span>
+            <span className="pb-3 text-sm text-gray-600">{RATE_LABELS[source]}</span>
           </div>
         )}
         <div className="ml-auto text-right">
@@ -189,7 +189,7 @@ export function EntryLineRow({ line, rates, showAgreedRateNotice, onChange, onRe
       </div>
 
       {isFixed && showAgreedRateNotice && (
-        <p className="text-sm text-amber-700">Klient má sjednanou sazbu. Zkontrolujte cenu.</p>
+        <p className="text-sm font-medium">Klient má sjednanou sazbu. Zkontrolujte cenu.</p>
       )}
       {error && <p className="text-sm text-red-600">{error}</p>}
     </div>

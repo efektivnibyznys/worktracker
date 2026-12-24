@@ -22,6 +22,8 @@ npm run build        # Production build
 npm start            # Start production server
 npm run lint         # ESLint
 npm run type-check   # TypeScript type checking (tsc --noEmit)
+npm test             # Unit and component tests
+npm run test:sql     # Database and migration tests (needs Docker)
 ```
 
 ## Tech Stack
@@ -42,7 +44,7 @@ features/
 │   ├── types/             # Entry, Client, Phase types
 │   ├── services/          # EntryService, ClientService extend BaseService
 │   ├── hooks/             # useEntries, useClients (React Query wrappers)
-│   └── components/        # QuickAddForm, EditEntryDialog, charts/
+│   └── components/        # EntryComposer, EditEntryDialog, charts/
 └── billing/               # Invoicing module
     ├── types/             # Invoice types
     ├── services/          # InvoiceService
@@ -95,7 +97,8 @@ Query keys: `ENTRIES_KEY`, `CLIENTS_KEY`, `INVOICES_KEY`, etc. Mutations auto-in
 |-------|------------|-----------|
 | `clients` | id, user_id, name, hourly_rate | → entries, phases, invoices |
 | `phases` | id, user_id, client_id, name, hourly_rate, status | → entries, invoice_items |
-| `entries` | id, user_id, client_id, phase_id?, date, duration_minutes, hourly_rate, billing_status, invoice_id? | ← client, phase, invoice |
+| `activities` | id, user_id, name, pricing_type, price, default_minutes?, archived_at? | → entries |
+| `entries` | id, user_id, client_id, phase_id?, activity_id?, date, duration_minutes, hourly_rate, fixed_price?, quantity?, billing_status, invoice_id? | ← client, phase, invoice |
 | `settings` | user_id (PK), default_hourly_rate, company_*, default_due_days, default_tax_rate | - |
 | `invoices` | id, user_id, client_id?, invoice_number, status, total_amount, invoice_type | → invoice_items, ← entries |
 | `invoice_items` | id, invoice_id, entry_id?, description, quantity, unit_price | ← invoice, entry |
@@ -130,7 +133,7 @@ interface InvoiceWithRelations extends Invoice {
 interface CreateLinkedInvoiceInput {
   client_id: string
   entry_ids: string[]
-  group_by: 'entry' | 'phase' | 'project' | 'day' | 'custom'
+  group_by: 'entry' | 'phase' | 'project' | 'day' | 'activity' | 'custom'
   custom_description?: string  // Required for one custom-text summary item
   issue_date: string
   due_date: string
@@ -143,8 +146,8 @@ interface CreateLinkedInvoiceInput {
 
 ### Creating Time Entry
 ```
-QuickAddForm → useEntries().createEntry.mutateAsync(data)
-  → EntryService.create(data) → Supabase INSERT
+EntryComposer → useEntries().createEntries.mutateAsync(rows)
+  → EntryService.createMany(rows) → one Supabase INSERT (all or nothing)
   → onSuccess: invalidateQueries([ENTRIES_KEY])
   → UI re-renders with new data
 ```
@@ -163,8 +166,11 @@ Entries page: select entries → useEntrySelection() tracks selectedIds
   → onSuccess: invalidateQueries([INVOICES_KEY, ENTRIES_KEY])
 ```
 
-### Hourly Rate Priority
-When creating entry: `entry.hourly_rate > phase.hourly_rate > client.hourly_rate > settings.default_hourly_rate`
+### Entry Price
+- Always use `getEntryAmount(entry)`; fixed-price entries have `hourly_rate = 0`, so time × rate is wrong for them.
+- Rate priority: `manual > project > phase > client > activity > settings.default_hourly_rate`.
+- The price is copied into the entry when saved. Changing the price list or a rate must never change existing entries, invoices or reports.
+- The repository is public: no real prices or client names in code, tests, docs or commits. The price list lives only in the database.
 
 ## React Query Keys
 
@@ -192,6 +198,9 @@ Services use Supabase select with joins:
 .select('*, client:clients(id, name), phase:phases(id, name)')
 ```
 Check that the relation syntax is correct.
+
+### A Tailwind class has no effect in `features/`
+`tailwind.config.ts` does not scan `features/`. Use a class already generated elsewhere or an inline style; see the Debugging Guide in `docs/ARCHITECTURE.md`.
 
 ### Form validation issues
 Forms use Zod schemas. Check:

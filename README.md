@@ -23,7 +23,8 @@ Moderní aplikace pro sledování času a fakturaci, postavená na Next.js 16, R
 ## Funkce
 
 ### Sledování času
-- **Rychlé zadání záznamu** – Formulář s automatickým výpočtem doby trvání z časů zahájení/ukončení
+- **Rychlé zadání záznamu** – Výběr jedné nebo více činností z ceníku, cena se doplní sama; čas v minutách nebo od–do
+- **Ceník činností** – Vlastní katalog s hodinovou sazbou nebo pevnou cenou za kus
 - **Správa záznamů** – Přehled, editace a mazání záznamů s pokročilými filtry (klient, fáze, projekt, stav fakturace, datum)
 - **Hromadný výběr** – Multi-select záznamů s plovoucí akcní lištou
 
@@ -33,7 +34,7 @@ Moderní aplikace pro sledování času a fakturaci, postavená na Next.js 16, R
 - **Projekty** – Správa projektů přiřazených ke klientům
 
 ### Fakturace
-- **Faktura z vybraných záznamů** – Automatické vytvoření faktury z označených záznamů s volbou seskupení (po záznamu / fázi / dni)
+- **Faktura z vybraných záznamů** – Automatické vytvoření faktury z označených záznamů s volbou seskupení (po záznamu / fázi / projektu / dni / činnosti)
 - **Standalone faktura** – Manuální vytvoření faktury s vlastními položkami
 - **Správa faktur** – Přehled, detail, změna stavu (draft → vydaná → odeslaná → zaplacená / zrušená / po splatnosti)
 - **Export do PDF** – Generování PDF faktury přes `@react-pdf/renderer`
@@ -146,12 +147,14 @@ const supabase = useMemo(() => createSupabaseClient(), [])
 const entryService = useMemo(() => new EntryService(supabase), [supabase])
 ```
 
-### Priorita hodinové sazby
+### Cena záznamu
 
-Při vytváření záznamu se sazba určuje takto:
+Činnost s pevnou cenou se počítá jako cena za kus × počet. Ostatní práce je čas × sazba, kterou určí první vyplněná hodnota:
 ```
-záznam > fáze > klient > výchozí sazba v nastavení
+ruční sazba > projekt > fáze > klient > činnost > výchozí sazba v nastavení
 ```
+
+Cena se do záznamu uloží při zápisu. Pozdější změna ceníku nebo sazby se týká jen nových záznamů.
 
 ---
 
@@ -169,6 +172,7 @@ worktracker/
 │       ├── entries/                # Záznamy
 │       ├── clients/                # Klienti
 │       │   └── [id]/               # Detail klienta
+│       ├── pricing/                # Ceník činností
 │       ├── invoices/               # Faktury
 │       │   └── [id]/               # Detail faktury
 │       ├── reports/                # Reporty
@@ -182,7 +186,7 @@ worktracker/
 │   │   ├── types/                  # Entry, Client, Phase, Project, Settings types
 │   │   ├── services/               # EntryService, ClientService, PhaseService…
 │   │   ├── hooks/                  # useEntries, useClients, usePhases…
-│   │   └── components/             # QuickAddForm, EditEntryDialog, charts/…
+│   │   └── components/             # EntryComposer, EditEntryDialog, charts/…
 │   └── billing/
 │       ├── types/                  # Invoice types
 │       ├── services/               # InvoiceService
@@ -212,7 +216,8 @@ worktracker/
 | `clients` | id, user_id, name, address, ico, hourly_rate |
 | `phases` | id, user_id, client_id, name, hourly_rate, status |
 | `projects` | id, user_id, client_id, name, hourly_rate, status |
-| `entries` | id, user_id, client_id, phase_id?, project_id?, date, start_time, end_time, duration_minutes, hourly_rate, billing_status, invoice_id? |
+| `activities` | id, user_id, name, invoice_description?, category?, pricing_type, price, default_minutes?, archived_at? |
+| `entries` | id, user_id, client_id, phase_id?, project_id?, activity_id?, date, start_time?, end_time?, duration_minutes, hourly_rate, fixed_price?, quantity?, billing_status, invoice_id? |
 | `settings` | user_id (PK), default_hourly_rate, currency, company_name, company_ico, company_dic, bank_account, default_due_days, default_tax_rate |
 | `invoices` | id, user_id, client_id?, invoice_number (YYYY-NNNN), status, invoice_type, subtotal, tax_rate, total_amount, variable_symbol, bank_account |
 | `invoice_items` | id, invoice_id, entry_id?, phase_id?, description, quantity, unit_price, total_price |
@@ -283,11 +288,15 @@ npm run build        # Produkční build
 npm start            # Spuštění produkčního serveru
 npm run lint         # ESLint
 npm run type-check   # TypeScript kontrola (tsc --noEmit)
+npm test             # Testy výpočtů a komponent
+npm run test:sql     # Testy databáze a migrací (vyžaduje Docker)
 ```
 
 ---
 
 ## Nasazení
+
+Obsahuje-li verze novou migraci, nejdřív zálohujte a použijte migraci, až potom nasaďte aplikaci. Postup je v `docs/BACKUPS.md`.
 
 ### Vercel (doporučeno)
 

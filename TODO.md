@@ -113,7 +113,7 @@ export default defineConfig({
 ```
 
 **První testy k napsání:**
-1. `lib/utils/calculations.test.ts` - calculateStats, determineHourlyRate
+1. `lib/utils/calculations.test.ts` - calculateStats, getEntryAmount
 2. `lib/utils/time.test.ts` - calculateDuration, formatTime
 3. `features/time-tracking/hooks/useEntries.test.tsx` - mock Supabase
 
