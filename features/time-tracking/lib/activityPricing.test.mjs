@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  createActivityLine, createCustomLine, entryToLine, getLineAmount, getLineMinutes, hasAgreedRate,
+  createActivityLine, createCustomLine, createHistoryLine, entryToLine, getLineAmount, getLineMinutes, hasAgreedRate,
   resolveHourlyRate, toEntryInsert, validateLine, withActivity, withQuantity,
 } from './activityPricing.ts'
 
@@ -145,4 +145,22 @@ test('choosing an activity for an existing line keeps its measured time', () => 
   assert.equal(back.activityId, null)
   assert.equal(back.pricingType, 'hourly')
   assert.equal(getLineMinutes(back), 60)
+})
+
+test('a line from history takes over the description, never the old time or rate', () => {
+  const line = createHistoryLine({ description: 'Úprava šablony', activity_id: null, duration_minutes: 45, hourly_rate: 600 }, [], 'a')
+  assert.equal(line.description, 'Úprava šablony')
+  assert.equal(line.activityId, null)
+  assert.equal(line.minutes, null)
+  assert.equal(validateLine(line), 'Zadejte čas')
+  assert.deepEqual(resolveHourlyRate(line, noRates), { rate: 6, source: 'default' })
+})
+
+test('a line from history keeps its activity unless the activity is archived', () => {
+  const past = { description: 'Schůzka k webu', activity_id: 'activity-1' }
+  const line = createHistoryLine(past, [activity()], 'a')
+  assert.equal(line.activityId, 'activity-1')
+  assert.equal(line.description, 'Schůzka k webu')
+  assert.deepEqual(resolveHourlyRate(line, noRates), { rate: 1000, source: 'activity' })
+  assert.equal(createHistoryLine(past, [activity({ archived_at: '2026-01-01' })], 'a').activityId, null)
 })

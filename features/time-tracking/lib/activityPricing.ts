@@ -84,6 +84,17 @@ export function createActivityLine(activity: Activity, key: string): EntryLine {
   }
 }
 
+/** Repeats earlier work. Time stays empty and the rate is today's, so nothing old is charged by mistake. */
+export function createHistoryLine(
+  entry: Pick<Entry, 'activity_id' | 'description'>,
+  activities: Activity[],
+  key: string
+): EntryLine {
+  const activity = activities.find(item => item.id === entry.activity_id && !item.archived_at)
+  const line = activity ? createActivityLine(activity, key) : createCustomLine(key)
+  return { ...line, description: entry.description, timeMode: 'minutes', minutes: null }
+}
+
 export function withQuantity(line: EntryLine, quantity: number): EntryLine {
   const description = line.description.replace(/^\d+× /, '')
   return { ...line, quantity, description: quantity > 1 ? `${quantity}× ${description}` : description }

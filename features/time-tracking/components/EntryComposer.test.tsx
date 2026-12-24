@@ -2,13 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { ActivityPicker } from './ActivityPicker'
+import { ActivityPicker, ActivitySearchResults, pickFirstResult } from './ActivityPicker'
 import { EntryComposer } from './EntryComposer'
 import { retryFailedQueries } from './LoadErrorNotice'
 import { useAuthStore } from '@/lib/stores/authStore'
 import { createCustomLine } from '../lib/activityPricing'
 import { searchActivities } from '../lib/activityStats'
-import type { Activity } from '../types/activity.types'
+import type { Activity, ActivityEntry } from '../types/activity.types'
 
 // TSX compiles the hooks to CJS in this repository; use the same query context.
 const { QueryClient, QueryClientProvider, QueryObserver } = createRequire(import.meta.url)('@tanstack/react-query')
@@ -18,7 +18,7 @@ const activity = (name: string, overrides: Partial<Activity> = {}): Activity => 
   price: 350, default_minutes: null, archived_at: null, created_at: '', ...overrides,
 })
 const renderPicker = (activities: Activity[]) => renderToStaticMarkup(
-  <ActivityPicker activities={activities} entries={[]} clientId="" onPick={() => {}} onCustom={() => {}} />
+  <ActivityPicker activities={activities} entries={[]} clientId="" onPick={() => {}} onPickHistory={() => {}} onCustom={() => {}} />
 ).replace(/\u00a0/g, ' ')
 
 test('the picker offers activities with prices and hides archived ones', () => {
@@ -43,8 +43,48 @@ test('an empty catalog leads to the price list and still allows a custom entry',
 
 test('search ignores accents and letter case and never returns archived activities', () => {
   const list = [activity('Úprava textu'), activity('Konzultace'), activity('Uprava stará', { archived_at: '2026-01-01' })]
-  assert.deepEqual(searchActivities(list, ' uprava ').map(item => item.name), ['Úprava textu'])
-  assert.equal(searchActivities(list, '').length, 2)
+  assert.deepEqual(searchActivities(list, ' uprava ', []).map(item => item.name), ['Úprava textu'])
+  assert.equal(searchActivities(list, '', []).length, 2)
+})
+
+const pastEntry = (description: string): ActivityEntry => ({
+  activity_id: null, client_id: 'client-1', date: '2026-12-01', description, duration_minutes: 45,
+  hourly_rate: 850, fixed_price: null, quantity: null,
+})
+const renderResults = (search: string, activities: Activity[], entries: ActivityEntry[]) => renderToStaticMarkup(
+  <ActivitySearchResults
+    search={search} activities={activities} entries={entries} clientId="client-1"
+    onPick={() => {}} onPickHistory={() => {}} onCustom={() => {}}
+  />
+)
+
+test('the search is visible right away, without opening the catalog', () => {
+  assert.match(renderPicker([activity('Pevná')]), /type="search"/)
+  assert.match(renderPicker([]), /type="search"/)
+})
+
+test('search offers activities, earlier descriptions and the typed text itself', () => {
+  const html = renderResults('navr', [activity('Nový návrh'), activity('Schůzka')], [pastEntry('Návrh stránky kontakt'), pastEntry('Schůzka')])
+  assert.match(html, /Nový návrh.*Z vašich záznamů.*Návrh stránky kontakt.*45 min.*Zapsat „navr“/)
+  assert.doesNotMatch(html, /Schůzka/)
+})
+
+test('search without a match still lets the typed text be saved', () => {
+  const html = renderResults('něco jiného', [activity('Schůzka')], [])
+  assert.match(html, /Zapsat „něco jiného“/)
+  assert.doesNotMatch(html, /Z vašich záznamů/)
+})
+
+test('Enter picks the first activity, or the typed text when no activity matches', () => {
+  const picked: string[] = []
+  const pick = (search: string) => pickFirstResult({
+    search, activities: [activity('Jiná schůzka'), activity('Schůzka')], entries: [], clientId: '',
+    onPick: item => picked.push(item.name), onCustom: text => picked.push(`text:${text}`),
+  })
+  pick('sch')
+  pick(' telefonát ')
+  pick('  ')
+  assert.deepEqual(picked, ['Schůzka', 'text:telefonát'])
 })
 
 const renderComposer = (prepare: (client: InstanceType<typeof QueryClient>) => void = () => {}) => {
